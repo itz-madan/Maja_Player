@@ -29,7 +29,7 @@
 <p align="center">
   <a href="screenshots/Screenshot_2026-12-07-18-27-58-56_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-27-58-56_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 4" /></a>
   <a href="screenshots/Screenshot_2026-12-07-18-28-21-49_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-21-49_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 5" /></a>
-  <a href="screenshots/Screenshot_2026-12-07-18-28-46-31_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-46-31_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 6" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-27-23-42_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-27-23-42_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 6" /></a>
 </p>
 
 <p align="center">
