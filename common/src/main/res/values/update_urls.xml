@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="update_urls">
+        <!-- MAJA: updates come from itz-madan/Maja_Player releases. -->
+        <item>https://github.com/itz-madan/Maja_Player/releases/latest/download/maja.json</item>
+        <item>https://github.com/itz-madan/Maja_Player/releases/download/latest/maja.json</item>
+    </string-array>
+</resources>
