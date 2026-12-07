@@ -16,6 +16,53 @@
 
 **MAJA Player** (`com.khepilabs.maja`) is a lightweight, open-source Android video, music, and local media player. It combines ad-free YouTube streaming, background audio mode, Shorts, offline downloads, and a full-featured local video/music player into one cohesive **Liquid Glass** interface.
 
+## Screenshots
+
+<p align="center"><strong>Explore MAJA Player</strong><br />Tap any screenshot to open the full-resolution image.</p>
+
+<p align="center">
+  <a href="screenshots/Screenshot_2026-12-07-18-27-30-11_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-27-30-11_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 1" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-27-44-19_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-27-44-19_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 2" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-27-48-98_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-27-48-98_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 3" /></a>
+</p>
+
+<p align="center">
+  <a href="screenshots/Screenshot_2026-12-07-18-27-58-56_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-27-58-56_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 4" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-28-21-49_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-21-49_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 5" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-28-46-31_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-46-31_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 6" /></a>
+</p>
+
+<p align="center">
+  <a href="screenshots/Screenshot_2026-12-07-18-28-48-59_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-48-59_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 7" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-28-56-73_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-56-73_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 8" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-28-59-60_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-28-59-60_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 9" /></a>
+</p>
+
+<p align="center">
+  <a href="screenshots/Screenshot_2026-12-07-18-29-07-20_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-29-07-20_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 10" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-30-09-35_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-30-09-35_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 11" /></a>
+  <a href="screenshots/Screenshot_2026-12-07-18-30-23-55_93dca4c2d7df27e63e52fb3db34961c5.jpg"><img src="screenshots/Screenshot_2026-12-07-18-30-23-55_93dca4c2d7df27e63e52fb3db34961c5.jpg" width="30%" alt="MAJA Player screenshot 12" /></a>
+</p>
+
+<details>
+<summary><strong>More app screens — Library, Settings &amp; Audio Mode</strong></summary>
+
+<p align="center">
+  <a href="screenshots/library.jpg"><img src="screenshots/library.jpg" width="30%" alt="MAJA Library" /></a>
+  <a href="screenshots/settings.jpg"><img src="screenshots/settings.jpg" width="30%" alt="MAJA Settings" /></a>
+  <a href="screenshots/about.jpg"><img src="screenshots/about.jpg" width="30%" alt="MAJA About MAJA" /></a>
+</p>
+
+<p align="center">
+  <a href="screenshots/general.jpg"><img src="screenshots/general.jpg" width="30%" alt="MAJA General settings" /></a>
+  <a href="screenshots/downloads.jpg"><img src="screenshots/downloads.jpg" width="30%" alt="MAJA Download settings" /></a>
+  <a href="screenshots/audio-player.jpg"><img src="screenshots/audio-player.jpg" width="30%" alt="MAJA Audio mode" /></a>
+</p>
+
+</details>
+
+---
+
 ## Features
 
 - **Ad-Free YouTube & Shorts:** Clean playback powered by Media3 (ExoPlayer) with SponsorBlock & DeArrow support.
@@ -24,18 +71,6 @@
 - **Liquid Glass UI:** Translucent frosted surfaces, glowing purple & teal hero cards across Library, Settings, Downloads, General, and About MAJA, plus customizable accent themes.
 - **Offline Downloads:** Download videos or audio to `Movies/maja` and `Music/maja` with quality selection and Wi-Fi controls.
 - **In-App Updater:** Built-in GitHub release update checker (`maja.json`) with release notes and background update notifications.
-
----
-
-## Screenshots
-
-| Library | Settings | About MAJA |
-| :---: | :---: | :---: |
-| <img src="screenshots/library.jpg" width="230" alt="MAJA Library Screen" /> | <img src="screenshots/settings.jpg" width="230" alt="MAJA Settings Screen" /> | <img src="screenshots/about.jpg" width="230" alt="About MAJA Screen" /> |
-
-| General Settings | Downloads Settings | Audio Mode |
-| :---: | :---: | :---: |
-| <img src="screenshots/general.jpg" width="230" alt="MAJA General Settings" /> | <img src="screenshots/downloads.jpg" width="230" alt="MAJA Downloads Settings" /> | <img src="screenshots/audio-player.jpg" width="230" alt="MAJA Audio Player" /> |
 
 ---
 
