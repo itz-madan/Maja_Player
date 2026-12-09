@@ -64,13 +64,13 @@ public class Media3TrackAdapter {
      * then play the highest stream under the cap (1080p, or 720p on a video that tops out there)
      * instead of adapting to the measured bandwidth. Read on the next video's selection.
      */
-    private static volatile boolean sForceQuality = true;
+    private static volatile boolean sForceQuality = false;
     private static final String PREFS = "meetube_player";
     private static final String KEY_FORCE_QUALITY = "force_quality";
 
     static void loadForceQuality(android.content.Context context) {
         sForceQuality = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
-                .getBoolean(KEY_FORCE_QUALITY, true);
+                .getBoolean(KEY_FORCE_QUALITY, false);
     }
 
     public static boolean isForceQuality(android.content.Context context) {

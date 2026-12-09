@@ -1,10 +1,13 @@
 package com.khepilabs.khepitube.mobile.ui.common;
 
+import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Animatable;
+import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.core.content.ContextCompat;
@@ -26,7 +29,7 @@ public final class LaunchSplash {
     public static final int RIPPLE = 5;
     private static final String PREFS = "launch_splash";
     private static final String STYLE = "style";
-    private static final long PLAY_MS = 480; // every avd_splash_*'s length
+    private static final long PLAY_MS = 650;
     private static final long FADE_MS = 180;
     private static boolean sPlayed;
 
@@ -64,19 +67,30 @@ public final class LaunchSplash {
         if (style == OFF) {
             return;
         }
+        FrameLayout container = new FrameLayout(activity);
+        container.setBackgroundColor(ContextCompat.getColor(activity, R.color.mobile_color_background));
+        container.setClickable(true); // nothing under it takes a tap before it is gone
+
+        int iconSize = Math.round(144 * activity.getResources().getDisplayMetrics().density);
         ImageView splash = new ImageView(activity);
-        splash.setBackgroundColor(android.graphics.Color.parseColor("#0A1120"));
         splash.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int pad = Math.round(96 * activity.getResources().getDisplayMetrics().density);
-        splash.setPadding(pad, pad, pad, pad);
         splash.setImageResource(R.drawable.ic_maja_splash);
-        splash.setScaleX(0.92f);
-        splash.setScaleY(0.92f);
-        splash.setClickable(true); // nothing under it takes a tap before it is gone
-        ((ViewGroup) activity.getWindow().getDecorView()).addView(splash,
+        splash.setScaleX(0.90f);
+        splash.setScaleY(0.90f);
+
+        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER);
+        container.addView(splash, logoParams);
+        ((ViewGroup) activity.getWindow().getDecorView()).addView(container,
                 new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Gentle swing + scale settle animation on the splash logo
+        ObjectAnimator swing = ObjectAnimator.ofFloat(splash, View.ROTATION, 0f, -7f, 7f, -4f, 2f, 0f);
+        swing.setDuration(PLAY_MS);
+        swing.setInterpolator(Motion.STANDARD);
+        swing.start();
+
         splash.animate().scaleX(1f).scaleY(1f).setDuration(PLAY_MS).setInterpolator(Motion.STANDARD);
-        splash.animate().alpha(0f).setStartDelay(PLAY_MS).setDuration(FADE_MS).setInterpolator(Motion.STANDARD)
-                .withEndAction(() -> ((ViewGroup) splash.getParent()).removeView(splash));
+        container.animate().alpha(0f).setStartDelay(PLAY_MS).setDuration(FADE_MS).setInterpolator(Motion.STANDARD)
+                .withEndAction(() -> ((ViewGroup) container.getParent()).removeView(container));
     }
 }

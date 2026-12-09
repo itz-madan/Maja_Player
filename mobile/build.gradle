@@ -318,8 +318,8 @@ android {
             applicationId "com.khepilabs.maja"
             minSdk = 24 // media3 1.10.x floor is 23; 24 = project-wide minimum
             targetSdk = project.ext.targetSdkVersion
-            versionCode 10000
-            versionName "1.0.0"
+            versionCode 10001
+            versionName "1.0.1"
         }
     }
 }

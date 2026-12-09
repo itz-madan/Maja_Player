@@ -2587,6 +2587,17 @@ public class MobilePlaybackActivity extends MobileActivity
             // the line above just painted the backdrop solid again: the page stays clear until
             // then, or those frames were a blank black (dark) or white (light) screen over Home.
             clearBackdropForMorphStart();
+        } else if (!mIsInPip && !isTallMode() && !isShortsMode() && mWatchScroll != null) {
+            // Ensure watch details & related list below the player are visible and opaque when
+            // returning from background audio / notification.
+            mWatchScroll.animate().cancel();
+            mWatchScroll.setVisibility(View.VISIBLE);
+            mWatchScroll.setAlpha(1f);
+            mWatchScroll.setTranslationY(0f);
+            if (mWatchScroll.getBackground() != null) {
+                mWatchScroll.getBackground().mutate().setAlpha(255);
+            }
+            applyWatchLayoutForOrientation(layoutOrientation());
         }
         updateOrientationHandBackListener();
     }
@@ -10271,33 +10282,26 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
-    /**
-     * Build the {@link Media3SubtitleManager} over the PlayerView's built-in {@link
-     * androidx.media3.ui.SubtitleView} and register it as a player listener (media3's cue path),
-     * so the user's stored {@code SubtitleStyle} (from SubtitleSettingsPresenter) actually takes
-     * effect. Mirrors PlaybackFragment.createSubtitleManager(). Idempotent.
-     */
-    private void createSubtitleManager() {
-        if (mSubtitleManager != null || mPlayer == null || mPlayerView == null) {
-            return;
-        }
-
-        androidx.media3.ui.SubtitleView subtitleView = mPlayerView.getSubtitleView();
-        if (subtitleView == null) {
-            return;
-        }
-
-        mSubtitleManager = new Media3SubtitleManager(subtitleView);
-        mPlayer.addListener(mSubtitleManager);
-    }
-
-    /** Build the media3 stats-for-nerds over the debug overlay group. Mirrors the TV fragment. */
     private void createDebugManager() {
-        if (mDebugInfoManager != null || mDebugViewGroup == null || mPlayer == null) {
+        if (mDebugInfoManager != null || mDebugViewGroup == null || mPlayer == null || mExoPlayerController == null) {
             return;
         }
         mDebugInfoManager = new Media3DebugInfoManager(mDebugViewGroup, mPlayer,
                 mExoPlayerController.getMediaSourceFactory().getBandwidthMeter());
+    }
+
+    /**
+     * Build the {@link Media3SubtitleManager} over the PlayerView's built-in {@link
+     * androidx.media3.ui.SubtitleView} and register it as a player listener. Idempotent.
+     */
+    private void createSubtitleManager() {
+        if (mSubtitleManager != null || mPlayerView == null || mPlayerView.getSubtitleView() == null) {
+            return;
+        }
+        mSubtitleManager = new Media3SubtitleManager(mPlayerView.getSubtitleView());
+        if (mPlayer != null) {
+            mPlayer.addListener(mSubtitleManager);
+        }
     }
 
     @Override
@@ -11395,14 +11399,43 @@ public class MobilePlaybackActivity extends MobileActivity
         warning.setAlpha((slider.getProgress() + 2) * 5 > 100 ? 1f : 0f);
         show.run();
         face.set((slider.getProgress() + 2) * 5, false);
+        final boolean[] boostConfirmed = { (slider.getProgress() + 2) * 5 > 100 };
+        final boolean[] promptingBoost = { false };
         slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(android.widget.SeekBar s, int progress, boolean fromUser) {
                 if (!fromUser) return;
+                int percent = (progress + 2) * 5;
+                if (percent > 100 && !boostConfirmed[0]) {
+                    s.setProgress(18); // clamp at 100% until user confirms warning
+                    if (!promptingBoost[0]) {
+                        promptingBoost[0] = true;
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(
+                                MobilePlaybackActivity.this, R.style.MobileAlertDialog)
+                                .setTitle("Volume Boost Warning")
+                                .setMessage(getString(R.string.volume_boost_warning)
+                                        + "\n\nHigh volume above 100% (up to 200%) may distort audio or damage speakers and hearing. Continue?")
+                                .setNegativeButton(android.R.string.cancel, (dlg, w) -> promptingBoost[0] = false)
+                                .setPositiveButton("Boost", (dlg, w) -> {
+                                    boostConfirmed[0] = true;
+                                    promptingBoost[0] = false;
+                                    s.setProgress(progress);
+                                    show.run();
+                                    face.set(percent, false);
+                                    float vol = percent * 0.01f;
+                                    com.khepilabs.khepitube.mobile.player.AudioEffects.applyPlayerVolume(vol);
+                                    if (song) com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.setVolume(MobilePlaybackActivity.this, vol);
+                                    else PlayerData.instance(MobilePlaybackActivity.this).setPlayerVolume(vol);
+                                })
+                                .setOnCancelListener(dlg -> promptingBoost[0] = false)
+                                .show();
+                    }
+                    return;
+                }
                 Haptics.tick(s);
                 show.run();
-                face.set((progress + 2) * 5, true);
-                com.khepilabs.khepitube.mobile.player.AudioEffects.applyPlayerVolume((progress + 2) * 0.05f); // live
+                face.set(percent, true);
+                com.khepilabs.khepitube.mobile.player.AudioEffects.applyPlayerVolume(percent * 0.01f); // live
             }
 
             @Override
@@ -11413,6 +11446,10 @@ public class MobilePlaybackActivity extends MobileActivity
             public void onStopTrackingTouch(android.widget.SeekBar s) {
                 face.release();
                 float volume = (s.getProgress() + 2) * 0.05f;
+                if (volume > 1f && !boostConfirmed[0]) {
+                    volume = 1f;
+                    s.setProgress(18);
+                }
                 if (song) com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.setVolume(MobilePlaybackActivity.this, volume);
                 else PlayerData.instance(MobilePlaybackActivity.this).setPlayerVolume(volume);
             }
