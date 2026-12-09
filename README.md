@@ -8,7 +8,7 @@
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-2DD4BF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/itz-madan/Maja_Player/releases)
 [![License](https://img.shields.io/github/license/itz-madan/Maja_Player?style=for-the-badge&color=60A5FA)](LICENSE)
 
-[Download APK](https://github.com/itz-madan/Maja_Player/releases/latest) · [Report a Bug](https://github.com/itz-madan/Maja_Player/issues/new) · [Features](#features) · [Screenshots](#screenshots) · [Build from Source](#build-from-source)
+[Download APK](https://github.com/itz-madan/Maja_Player/releases/latest) · [Report a Bug](https://github.com/itz-madan/Maja_Player/issues/new) · [Features](#features) · [Screenshots](#screenshots) · [Source Code](#source-code--license)
 
 </div>
 
@@ -78,31 +78,20 @@
 
 Download the APK for your device architecture from the [Releases page](https://github.com/itz-madan/Maja_Player/releases):
 
-- `MAJA_1.0.0_arm64-v8a.apk` — Recommended for most modern Android phones (64-bit ARM, smallest size).
-- `MAJA_1.0.0_armeabi-v7a.apk` — For older 32-bit ARM devices.
-- `MAJA_1.0.0_universal.apk` — Works on all supported ARM devices.
+- `MAJA_<version>_arm64-v8a.apk` — Recommended for most modern Android phones (64-bit ARM, smallest size).
+- `MAJA_<version>_armeabi-v7a.apk` — For older 32-bit ARM devices.
+- `MAJA_<version>_universal.apk` — Works on all supported ARM devices.
 
 ---
 
-## Build from Source
+## Source Code & License
 
-### Requirements
-- JDK 17
-- Android SDK (API 37)
+This is the public distribution repository for MAJA Player. Download official APKs and release notes from the [Releases page](https://github.com/itz-madan/Maja_Player/releases).
 
-### Build Release APK
-1. Create `keystore.properties` in the project root (git-ignored):
-   ```properties
-   storeFile=path/to/your-release.jks
-   storePassword=your-store-password
-   keyAlias=your-key-alias
-   keyPassword=your-key-password
-   ```
-2. Run Gradle:
-   ```bash
-   ./gradlew :mobile:assembleStmobileRelease
-   ```
-   Output APKs are generated under `mobile/build/outputs/renamed_apks/stmobileRelease/`.
+MAJA Player remains licensed under [GNU GPL v3](LICENSE). For existing versions, the public release tags [V1.0.0](https://github.com/itz-madan/Maja_Player/tree/V1.0.0) and [v1.0.1](https://github.com/itz-madan/Maja_Player/tree/v1.0.1) retain their original source trees. Future releases will include a version-specific corresponding source ZIP as an explicit release asset (rather than the automatically generated GitHub archive of this distribution repository). The source package contains the build files and license notices.
+
+To build, extract the matching source package (or check out the old release tag and initialize its submodules if needed), install the required Android SDK and JDK 21, and run `bash gradlew :mobile:assembleStmobileRelease`. To sign your own build, supply your own keystore configuration. The original distribution signing key is not included.
+
 
 ---
 
