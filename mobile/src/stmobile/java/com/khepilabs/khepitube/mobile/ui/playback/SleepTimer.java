@@ -25,6 +25,7 @@ public final class SleepTimer {
     private static long sDeadlineMs; // elapsedRealtime; 0 = no countdown
     private static boolean sEndOfVideo;
     private static int sPicked = OFF;
+    private static boolean sCloseApp;
     /** MEETUNE(greeting): the last length picked anywhere (song menu or greeting), the greeting pill's idle pick. */
     private static int sLastMinutes = 30;
     @Nullable private static ExoPlayer sPlayer;
@@ -76,6 +77,14 @@ public final class SleepTimer {
 
     public static boolean isEndOfVideo() {
         return sEndOfVideo;
+    }
+
+    public static void setCloseApp(boolean closeApp) {
+        sCloseApp = closeApp;
+    }
+
+    public static boolean isCloseApp() {
+        return sCloseApp;
     }
 
     /** What the sheet marks as selected: the running preset, {@link #END_OF_VIDEO} or {@link #OFF}. */

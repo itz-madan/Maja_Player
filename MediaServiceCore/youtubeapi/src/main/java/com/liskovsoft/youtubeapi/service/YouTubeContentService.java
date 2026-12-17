@@ -313,6 +313,14 @@ class YouTubeContentService implements ContentService {
         return RxHelper.create(emitter -> {
             checkSigned();
 
+            if (!YouTubeSignInService.instance().isSigned()) {
+                List<MediaGroup> trending = getBrowseService2().getTrending();
+                if (trending != null && !trending.isEmpty()) {
+                    emitGroups(emitter, trending);
+                    return;
+                }
+            }
+
             kotlin.Pair<List<MediaGroup>, String> home = getBrowseService2().getHome();
             startHomeShortsWalk(home);
             emitGroups(emitter, home);

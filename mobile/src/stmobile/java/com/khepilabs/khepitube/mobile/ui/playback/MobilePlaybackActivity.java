@@ -2805,9 +2805,37 @@ public class MobilePlaybackActivity extends MobileActivity
         plp.bottomMargin = Math.round(10 * d);
         root.addView(presets, plp);
 
+        android.widget.CheckBox cbEndOfVideo = new android.widget.CheckBox(this);
+        cbEndOfVideo.setText(meeTuneSong() ? "End of current song" : "End of current video");
+        cbEndOfVideo.setChecked(SleepTimer.isEndOfVideo());
+        cbEndOfVideo.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
+        android.widget.LinearLayout.LayoutParams elp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.bottomMargin = Math.round(4 * d);
+        root.addView(cbEndOfVideo, elp);
+
+        Runnable syncEndMode = () -> {
+            boolean endMode = cbEndOfVideo.isChecked();
+            slider.setEnabled(!endMode);
+            slider.setAlpha(endMode ? 0.4f : 1f);
+            presets.setAlpha(endMode ? 0.4f : 1f);
+            for (int i = 0; i < presets.getChildCount(); i++) {
+                presets.getChildAt(i).setEnabled(!endMode);
+            }
+            if (endMode) {
+                tvLabel.setText(meeTuneSong() ? "Stop at: End of current song" : "Stop at: End of current video");
+            } else {
+                tvLabel.setText("Stop after: " + minutes[0] + " min");
+            }
+        };
+        cbEndOfVideo.setOnCheckedChangeListener((buttonView, isChecked) -> syncEndMode.run());
+        if (cbEndOfVideo.isChecked()) {
+            syncEndMode.run();
+        }
+
         android.widget.CheckBox cbCloseApp = new android.widget.CheckBox(this);
-        cbCloseApp.setText("Also close app when timer ends");
-        cbCloseApp.setChecked(mSleepCloseApp);
+        cbCloseApp.setText("Close app when timer ends");
+        cbCloseApp.setChecked(mSleepCloseApp || SleepTimer.isCloseApp());
         cbCloseApp.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
         root.addView(cbCloseApp);
 
@@ -2817,18 +2845,30 @@ public class MobilePlaybackActivity extends MobileActivity
                         .setView(root)
                         .setPositiveButton("Start", (dialog, which) -> {
                             mSleepCloseApp = cbCloseApp.isChecked();
-                            long delayMs = minutes[0] * 60_000L;
+                            SleepTimer.setCloseApp(mSleepCloseApp);
                             mSleepHandler.removeCallbacks(mSleepTask);
-                            mSleepEndElapsedMs = android.os.SystemClock.elapsedRealtime() + delayMs;
-                            mSleepHandler.postDelayed(mSleepTask, delayMs);
-                            com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
-                                    this, "Sleep timer set for " + minutes[0] + " min");
+                            if (cbEndOfVideo.isChecked()) {
+                                mSleepEndElapsedMs = 0L;
+                                SleepTimer.set(SleepTimer.END_OF_VIDEO);
+                                com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
+                                        this, meeTuneSong() ? "Sleep timer: End of song" : "Sleep timer: End of video");
+                            } else {
+                                SleepTimer.set(SleepTimer.OFF);
+                                long delayMs = minutes[0] * 60_000L;
+                                mSleepEndElapsedMs = android.os.SystemClock.elapsedRealtime() + delayMs;
+                                mSleepHandler.postDelayed(mSleepTask, delayMs);
+                                com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
+                                        this, "Sleep timer set for " + minutes[0] + " min");
+                            }
                         })
                         .setNegativeButton(android.R.string.cancel, null);
-        if (mSleepEndElapsedMs > android.os.SystemClock.elapsedRealtime()) {
+        if (mSleepEndElapsedMs > android.os.SystemClock.elapsedRealtime() || SleepTimer.isEndOfVideo()) {
             b.setNeutralButton("Turn Off", (dialog, which) -> {
                 mSleepHandler.removeCallbacks(mSleepTask);
                 mSleepEndElapsedMs = 0L;
+                mSleepCloseApp = false;
+                SleepTimer.set(SleepTimer.OFF);
+                SleepTimer.setCloseApp(false);
                 com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(this, "Sleep timer off");
             });
         }
@@ -10039,15 +10079,12 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public VideoGroup getSuggestionsByIndex(int index) {
-        // Callers null-check this (see SuggestionsController.focusCurrentChapter).
-        if (mRelatedVideos.isEmpty() || index < 0) {
+        if (index < 0) {
             return null;
         }
-
         int i = 0;
-        for (Integer key : mSuggestionVideos.keySet()) {
+        for (List<Video> vids : mSuggestionVideos.values()) {
             if (i == index) {
-                List<Video> vids = mSuggestionVideos.get(key);
                 return (vids == null || vids.isEmpty()) ? null : VideoGroup.from(vids);
             }
             i++;
@@ -10953,13 +10990,12 @@ public class MobilePlaybackActivity extends MobileActivity
             beyond.addAll(beyondRungs.entrySet());
         }
 
-        // MEETUBE(quality): neither row writes the Settings quality - a pick here is this video's
-        // only, and the next video opens at Settings' again. Each also drops the error fixer's
-        // session override, which restoreVideoFormat would otherwise re-apply over the pick.
+        // Persist the user's chosen quality across subsequent videos until changed back to Auto.
         addQualityRow(qualityList, getString(R.string.mobile_quality_auto), autoActive, () -> {
-            // Back to the Settings quality (Auto under its ceiling).
+            // Back to Auto (adaptive under the default ceiling).
             playerData.setTempVideoFormat(null);
             playerData.setVideoVideoFormat(null, null);
+            playerData.setFormat(playerData.getDefaultVideoFormat());
             setFormat(playerData.getFormat(FormatItem.TYPE_VIDEO));
             dialog.dismiss();
         });
@@ -10996,7 +11032,8 @@ public class MobilePlaybackActivity extends MobileActivity
             setFormat(item);
             PlayerData playerData = PlayerData.instance(this);
             playerData.setTempVideoFormat(null);
-            playerData.setVideoVideoFormat(openedForId, item);
+            playerData.setVideoVideoFormat(null, null);
+            playerData.setFormat(item);
         });
     }
 
@@ -11317,6 +11354,13 @@ public class MobilePlaybackActivity extends MobileActivity
             if (mPresenter != null) {
                 mPresenter.onPauseClicked();
             }
+        }
+        com.khepilabs.khepitube.mobile.ui.localplayer.MajaAudioSession.instance().pause();
+        com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(this, "Sleep timer ended");
+        if (mSleepCloseApp || SleepTimer.isCloseApp()) {
+            SleepTimer.setCloseApp(false);
+            mSleepCloseApp = false;
+            finishAffinity();
         }
     }
 
@@ -13100,6 +13144,8 @@ public class MobilePlaybackActivity extends MobileActivity
         Video current = getVideo();
         String currentId = current != null ? current.videoId : null;
         Integer queueId = findQueueGroupId(current);
+        java.util.Set<String> seenIds = new java.util.HashSet<>();
+        java.util.List<Video> replayLater = new java.util.ArrayList<>();
 
         for (Map.Entry<Integer, List<Video>> entry : mSuggestionVideos.entrySet()) {
             boolean isQueueRow = queueId != null && queueId.equals(entry.getKey());
@@ -13114,11 +13160,18 @@ public class MobilePlaybackActivity extends MobileActivity
                 if (isQueueRow) {
                     mQueueVideos.add(v);
                 } else if (currentId == null || !currentId.equals(v.videoId)) {
-                    // Match by videoId, not Video.equals (unreliable across instances).
-                    mRelatedVideos.add(v);
+                    if (v.videoId != null && !seenIds.add(v.videoId)) {
+                        continue; // avoid duplicate videos in related list
+                    }
+                    if (com.khepilabs.khepitube.common.app.models.playback.controllers.SuggestionsController.wasRecentlyPlayed(v.videoId)) {
+                        replayLater.add(v);
+                    } else {
+                        mRelatedVideos.add(v);
+                    }
                 }
             }
         }
+        mRelatedVideos.addAll(replayLater);
 
         NetPath.log("related-list rows=" + mSuggestionVideos.size() + " size=" + mRelatedVideos.size()
                 + " queue=" + mQueueVideos.size());

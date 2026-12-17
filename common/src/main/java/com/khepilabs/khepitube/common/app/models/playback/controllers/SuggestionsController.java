@@ -48,6 +48,32 @@ public class SuggestionsController extends BasePlayerController {
     private ContentService mContentService;
     private BrowseProcessorManager mBrowseProcessor;
     private Video mNextSectionVideo;
+    private final List<Video> mRelatedCandidates = new ArrayList<>();
+    private static final int MAX_RECENT_PLAYED = 200;
+    private static final java.util.LinkedHashSet<String> sPlayedVideoIds = new java.util.LinkedHashSet<>();
+
+    public static void recordPlayedVideo(@androidx.annotation.Nullable Video video) {
+        if (video == null || video.videoId == null || video.videoId.isEmpty()) {
+            return;
+        }
+        synchronized (sPlayedVideoIds) {
+            sPlayedVideoIds.remove(video.videoId);
+            sPlayedVideoIds.add(video.videoId);
+            while (sPlayedVideoIds.size() > MAX_RECENT_PLAYED) {
+                String oldest = sPlayedVideoIds.iterator().next();
+                sPlayedVideoIds.remove(oldest);
+            }
+        }
+    }
+
+    public static boolean wasRecentlyPlayed(@androidx.annotation.Nullable String videoId) {
+        if (videoId == null || videoId.isEmpty()) {
+            return false;
+        }
+        synchronized (sPlayedVideoIds) {
+            return sPlayedVideoIds.contains(videoId);
+        }
+    }
     private int mFocusCount;
     private int mNextRetryCount;
     private List<ChapterItem> mChapters;
@@ -615,6 +641,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         video.sync(mediaItemMetadata);
+        recordPlayedVideo(video);
         // NEWTUBE(kids-channel): /next names the channel of a video opened by its id alone (a
         // share link), for a kids-channel proof whose /player answers named none.
         MediaServiceManager.noteChannel(video);
@@ -632,6 +659,8 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public void loadSuggestions(Video video) {
+        recordPlayedVideo(video);
+        mRelatedCandidates.clear();
         if (isEmbedPlayer()) {
             return;
         }
@@ -745,14 +774,30 @@ public class SuggestionsController extends BasePlayerController {
 
         Video result = null;
         Video next = Playlist.instance().getNext();
+        String currentId = getVideo().videoId;
 
         if (next != null) {
             next.fromQueue = true;
             result = next;
-        } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
-            result = mNextSectionVideo;
-        } else if (getVideo().nextMediaItem != null) {
-            result = Video.from(getVideo().nextMediaItem);
+        } else {
+            Video relatedNext = pickUnplayedRelated(currentId);
+            if (relatedNext != null) {
+                result = relatedNext;
+            } else if (mNextSectionVideo != null && !getVideo().isShuffled
+                    && !wasRecentlyPlayed(mNextSectionVideo.videoId)
+                    && (currentId == null || !currentId.equals(mNextSectionVideo.videoId))) {
+                result = mNextSectionVideo;
+            } else if (getVideo().nextMediaItem != null) {
+                Video fallback = Video.from(getVideo().nextMediaItem);
+                if (fallback != null && (currentId == null || !currentId.equals(fallback.videoId))
+                        && !wasRecentlyPlayed(fallback.videoId)) {
+                    result = fallback;
+                } else if (!mRelatedCandidates.isEmpty()) {
+                    result = mRelatedCandidates.get(0);
+                } else {
+                    result = fallback;
+                }
+            }
         }
 
         // MEETUNE: after a MeeTune song, MeeTune picks (its radio's next) and keeps the pick a song.
@@ -761,6 +806,22 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         return result;
+    }
+
+    @androidx.annotation.Nullable
+    private Video pickUnplayedRelated(@androidx.annotation.Nullable String currentId) {
+        for (Video candidate : mRelatedCandidates) {
+            if (candidate == null || candidate.videoId == null) {
+                continue;
+            }
+            if (currentId != null && currentId.equals(candidate.videoId)) {
+                continue;
+            }
+            if (!wasRecentlyPlayed(candidate.videoId)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     /** MEETUBE(shorts): the short two swipes ahead in the Shorts queue, or null outside Shorts. */
@@ -1039,6 +1100,17 @@ public class SuggestionsController extends BasePlayerController {
 
                 getPlayer().updateSuggestions(videoGroup);
                 browseProcessor().process(videoGroup);
+                if (videoGroup.getVideos() != null) {
+                    for (Video candidate : videoGroup.getVideos()) {
+                        if (candidate != null && candidate.hasVideo() && !candidate.isUpcoming
+                                && !(PhoneUi.isEnabled() && candidate.isShorts)) {
+                            mRelatedCandidates.add(candidate);
+                        }
+                    }
+                    if (getPlayer() != null && getVideo() != null) {
+                        getPlayer().setNextTitle(getNext());
+                    }
+                }
 
                 if (groupIndex == 0) {
                     focusAndContinueIfNeeded(videoGroup);
@@ -1342,7 +1414,9 @@ public class SuggestionsController extends BasePlayerController {
         for (Video current : videos) {
             // NEWTUBE(shorts): the phone has no Shorts - autoplay through a playlist skips them
             // the way its queue card leaves them out.
-            if (found && current.hasVideo() && !current.isUpcoming && !(PhoneUi.isEnabled() && current.isShorts)) {
+            if (found && current.hasVideo() && !current.isUpcoming
+                    && !(PhoneUi.isEnabled() && current.isShorts)
+                    && !wasRecentlyPlayed(current.videoId)) {
                 mNextRetryCount = 0;
                 mNextSectionVideo = current;
                 getPlayer().setNextTitle(mNextSectionVideo);

@@ -111,20 +111,29 @@ public final class SettingsHeroTiles {
     }
 
     static void promoteTopTwo(@NonNull List<SettingsRow> rows, @DrawableRes int leftIcon, @DrawableRes int rightIcon) {
-        if (rows.size() < 2) {
+        int index = 0;
+        while (index < rows.size() && rows.get(index).kind == SettingsRow.KIND_NOTE) {
+            index++;
+        }
+        if (index + 1 >= rows.size()) {
             return;
         }
-        SettingsRow first = rows.get(0);
-        SettingsRow second = rows.get(1);
-        if (first.kind == SettingsRow.KIND_HEADER || first.kind == SettingsRow.KIND_CUSTOM
-                || second.kind == SettingsRow.KIND_HEADER || second.kind == SettingsRow.KIND_CUSTOM) {
+        SettingsRow first = rows.get(index);
+        SettingsRow second = rows.get(index + 1);
+        if (!isPromotable(first) || !isPromotable(second)) {
             return;
         }
-        rows.remove(0);
-        rows.remove(0);
+        rows.remove(index);
+        rows.remove(index);
         String titleKey = String.valueOf(first.title) + "|" + String.valueOf(second.title);
-        rows.add(0, SettingsRow.custom(titleKey, (parent, page) ->
+        rows.add(index, SettingsRow.custom(titleKey, (parent, page) ->
                 buildPairView(parent, page, first, leftIcon, second, rightIcon)));
+    }
+
+    private static boolean isPromotable(SettingsRow row) {
+        return row.kind == SettingsRow.KIND_LINK
+                || row.kind == SettingsRow.KIND_SWITCH
+                || row.kind == SettingsRow.KIND_CHOICE;
     }
 
     private static View buildPairView(ViewGroup parent, SettingsAdapter.Listener page,
@@ -175,7 +184,7 @@ public final class SettingsHeroTiles {
             tvSub.setVisibility(View.VISIBLE);
             return;
         }
-        CharSequence sub = row.summary != null ? row.summary.get() : null;
+        CharSequence sub = row.summaryText();
         if (sub != null && sub.length() > 0) {
             tvSub.setText(sub);
             tvSub.setVisibility(View.VISIBLE);

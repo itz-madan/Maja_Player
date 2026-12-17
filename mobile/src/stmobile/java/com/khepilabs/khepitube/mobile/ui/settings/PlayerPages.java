@@ -428,7 +428,7 @@ final class PlayerPages {
         if (which == QUALITY_MOBILE && current == null) {
             currentKey = QUALITY_SAME;
         } else {
-            currentKey = current == null || !current.isPreset() ? QUALITY_AUTO : null;
+            currentKey = current == null ? QUALITY_AUTO : null;
         }
         for (VideoPreset preset : caps) {
             int height = preset.getHeight();
@@ -441,8 +441,9 @@ final class PlayerPages {
             }
         }
         if (currentKey == null) {
-            // A preset chosen in the player's full list (another codec or frame rate): show it by name.
-            choice.option(presetLabel(presetName(current)), QUALITY_OTHER);
+            // A preset or explicit rung chosen in the player: show it by name.
+            String label = presetName(current);
+            choice.option(label.contains(" ") ? presetLabel(label) : label, QUALITY_OTHER);
             currentKey = QUALITY_OTHER;
         }
         String selected = currentKey;
