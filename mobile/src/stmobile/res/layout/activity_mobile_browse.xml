@@ -136,8 +136,9 @@
             <com.khepilabs.khepitube.mobile.ui.common.GlassSource
                 android:id="@+id/mobile_you_glow_source"
                 android:layout_width="match_parent"
-                android:layout_height="360dp"
-                android:background="@color/mobile_color_background">
+                android:layout_height="1dp"
+                android:background="@color/mobile_color_background"
+                android:visibility="gone">
 
                 <com.khepilabs.khepitube.mobile.ui.common.RgbGlow
                     android:id="@+id/mobile_you_glow"
@@ -986,7 +987,7 @@
 
     </com.khepilabs.khepitube.mobile.ui.common.GlassView>
 
-    <!-- MEETUNE: "Tap here to switch to MeeTune" under the brand pill on Home, each time until its X
+    <!-- MajaMusic: "Tap here to switch to MajaMusic" under the brand pill on Home, each time until its X
          closes it (MobileBrowseActivity.showMeeTuneHint). Placed in code. -->
     <com.khepilabs.khepitube.mobile.ui.common.GlassView
         android:id="@+id/mobile_meetune_hint"

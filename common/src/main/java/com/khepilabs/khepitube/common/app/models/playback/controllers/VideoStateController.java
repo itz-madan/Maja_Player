@@ -615,7 +615,7 @@ public class VideoStateController extends BasePlayerController {
         }
     }
 
-    /** MEETUNE: songs MeeTune plays keep their own history (on the phone), never YouTube's. */
+    /** MajaMusic: songs MajaMusic plays keep their own history (on the phone), never YouTube's. */
     @androidx.annotation.Nullable
     public static java.util.function.Predicate<Video> sOwnHistory;
 
@@ -708,7 +708,7 @@ public class VideoStateController extends BasePlayerController {
         getPlayer().setVolume(own != null ? own : getPlayerData().getPlayerVolume());
     }
 
-    /** MEETUNE: a MeeTune song plays at MeeTune's own volume (null: MeeTube's Player volume). */
+    /** MajaMusic: a MajaMusic song plays at MajaMusic's own volume (null: MeeTube's Player volume). */
     @androidx.annotation.Nullable
     public static java.util.function.BiFunction<android.content.Context, Video, Float> sOwnVolume;
 

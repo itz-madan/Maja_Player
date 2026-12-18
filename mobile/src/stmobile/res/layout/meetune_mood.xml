@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An Explore card (New releases, Charts, a mood): its first song's cover as a stack of songs, two
      narrower dimmer cards peeking out behind the front one. Until the cover loads (or with none),
-     soft blurred lights in the card's colour (MeeTuneCover). -->
+     soft blurred lights in the card's colour (MajaMusicCover). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="178dp"

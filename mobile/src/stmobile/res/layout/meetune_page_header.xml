@@ -11,7 +11,7 @@
 
     <view
         android:id="@+id/meetune_hero"
-        class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$FadeImage"
+        class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$FadeImage"
         android:layout_width="match_parent"
         android:layout_height="360dp"
         android:contentDescription="@null"

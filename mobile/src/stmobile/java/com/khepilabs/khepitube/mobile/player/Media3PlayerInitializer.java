@@ -106,7 +106,7 @@ public class Media3PlayerInitializer {
     private final int mMaxBufferBytes;
     @Nullable private DefaultPreloadManager.Builder mPreloadManagerBuilder;
     @Nullable private DefaultTrackSelector mPreloadTrackSelector;
-    /** MEETUNE(automix): the main player's bass knob. */
+    /** MajaMusic(automix): the main player's bass knob. */
     private final BassSwap mBassSwap = new BassSwap();
 
     public Media3PlayerInitializer(Context context) {
@@ -533,9 +533,9 @@ public class Media3PlayerInitializer {
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                     .setAudioProcessors(new androidx.media3.common.audio.AudioProcessor[] {
-                            // MEETUNE: its own equalizer, only on MeeTune songs (untouched copy otherwise)
-                            com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneEq.processor(context),
-                            mBassSwap.processor()}) // MEETUNE(automix)
+                            // MajaMusic: its own equalizer, only on MajaMusic songs (untouched copy otherwise)
+                            com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicEq.processor(context),
+                            mBassSwap.processor()}) // MajaMusic(automix)
                     .build();
         }
 
@@ -572,8 +572,8 @@ public class Media3PlayerInitializer {
     }
 
     /**
-     * MEETUNE(crossfade): a second, sound-only player for a song's last seconds while the next one
-     * starts. The same audio chain as the main player (headphone correction, MeeTune's equalizer and
+     * MajaMusic(crossfade): a second, sound-only player for a song's last seconds while the next one
+     * starts. The same audio chain as the main player (headphone correction, MajaMusic's equalizer and
      * Spatial sound), no video or text, never takes audio focus, and the same bitrate ceiling.
      */
     public static ExoPlayer createTailPlayer(Context context, int maxAudioBitrate, BassSwap bassSwap) {
@@ -598,7 +598,7 @@ public class Media3PlayerInitializer {
         return player;
     }
 
-    /** MEETUNE(automix): the main player's bass knob. */
+    /** MajaMusic(automix): the main player's bass knob. */
     public BassSwap getBassSwap() {
         return mBassSwap;
     }

@@ -56,7 +56,7 @@ public final class MiniPlayerBridge {
          */
         int getMiniCardBottomOffsetPx();
 
-        /** MEETUNE(song pill): show this screen's card again now (the song's pill closed over it). */
+        /** MajaMusic(song pill): show this screen's card again now (the song's pill closed over it). */
         default void syncMiniCard() {
         }
     }
@@ -342,7 +342,7 @@ public final class MiniPlayerBridge {
         ViewManager.instance(context).startView(PlaybackView.class);
     }
 
-    /** MEETUNE: the next song, from the music pill. No-op when no mini session is active. */
+    /** MajaMusic: the next song, from the music pill. No-op when no mini session is active. */
     public static void next() {
         if (isActive()) {
             sActivity.get().nextFromMiniPlayer();
@@ -350,12 +350,12 @@ public final class MiniPlayerBridge {
     }
 
     /**
-     * MEETUNE: a MeeTube screen ({@code music} false) or MeeTune ({@code music} true) comes to the
+     * MajaMusic: a MeeTube screen ({@code music} false) or MajaMusic ({@code music} true) comes to the
      * front. The other side's song or video never plays or shows there: it pauses, and this side's
      * own parked session, if any, comes back paused in its place. True when the docked session is
      * now this side's (show it), false when there is none for this side (hide the card).
      */
-    /** MeeTune's Streaming quality changed: the song playing (if one is) takes it now. */
+    /** MajaMusic's Streaming quality changed: the song playing (if one is) takes it now. */
     public static void applyMusicQuality() {
         MobilePlaybackActivity activity = sActivity.get();
         if (activity != null) activity.applyMeeTuneQuality();
@@ -363,17 +363,17 @@ public final class MiniPlayerBridge {
 
     public static boolean claim(boolean music) {
         if (!isActive()) {
-            com.khepilabs.khepitube.mobile.ui.meetune.MeeTubeSongPill.hide();
+            com.khepilabs.khepitube.mobile.ui.majamusic.MajaSongPill.hide();
             return false;
         }
         MobilePlaybackActivity activity = sActivity.get();
-        // MEETUNE(song pill): a song playing when MeeTube comes to the front plays on there in its own pill
+        // MajaMusic(song pill): a song playing when MeeTube comes to the front plays on there in its own pill
         if (music) {
-            com.khepilabs.khepitube.mobile.ui.meetune.MeeTubeSongPill.hide(); // back in MeeTune: its own pill has the song
-        } else if (com.khepilabs.khepitube.mobile.ui.meetune.MeeTubeSongPill.show()) {
+            com.khepilabs.khepitube.mobile.ui.majamusic.MajaSongPill.hide(); // back in MajaMusic: its own pill has the song
+        } else if (com.khepilabs.khepitube.mobile.ui.majamusic.MajaSongPill.show()) {
             return false;
         }
-        if (com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(activity.getVideo()) == music) {
+        if (com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(activity.getVideo()) == music) {
             return true;
         }
         activity.getSharedPlayer().pause();
@@ -381,7 +381,7 @@ public final class MiniPlayerBridge {
     }
 
     /**
-     * Close from the bar's X. MEETUNE: when the other side (MeeTube or MeeTune) has a parked session,
+     * Close from the bar's X. MajaMusic: when the other side (MeeTube or MajaMusic) has a parked session,
      * it takes the player back, paused and hidden here, and true is returned: the caller puts back the
      * volume it lowered for the close. Otherwise {@link #closeAll()}.
      */

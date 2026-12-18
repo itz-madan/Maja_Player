@@ -57,10 +57,10 @@ public final class DownloadPicker {
         show(context, video, context != null ? AutoDownload.defaultQuality(context) : AutoDownload.ASK, false);
     }
 
-    /** MEETUNE: a song's Low download (sound only, the smallest AAC); {@link AutoDownload#AUDIO} is its High. */
+    /** MajaMusic: a song's Low download (sound only, the smallest AAC); {@link AutoDownload#AUDIO} is its High. */
     public static final int AUDIO_LOW = -2;
 
-    /** MEETUNE: a song's Download, at MeeTune's own download quality instead of Settings > Downloads'. */
+    /** MajaMusic: a song's Download, at MajaMusic's own download quality instead of Settings > Downloads'. */
     public static void show(Context context, Video video, int quality) {
         show(context, video, quality, true);
     }
@@ -353,7 +353,7 @@ public final class DownloadPicker {
     private static void start(Context context, Video video, String title, String author, String thumb,
                               DownloadOption option, boolean alreadyHere, long clipStartMs, long clipEndMs,
                               long bytes, boolean song) {
-        if (song) { // MEETUNE: a song only says where it will be; MeeTune's Library has its Downloads
+        if (song) { // MajaMusic: a song only says where it will be; MajaMusic's Library has its Downloads
             if (alreadyHere) {
                 MobileSnackbar.show(context, R.string.meetune_download_already_here);
                 return;

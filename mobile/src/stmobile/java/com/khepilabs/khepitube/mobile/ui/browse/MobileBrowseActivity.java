@@ -992,7 +992,7 @@ public class MobileBrowseActivity extends MobileActivity
         mMiniClosing = false;
         MiniPlayerBridge.setClosing(null);
         foldMiniCard();
-        if (MiniPlayerBridge.close()) { // MEETUNE: the other side's session lives on, paused: its sound back
+        if (MiniPlayerBridge.close()) { // MajaMusic: the other side's session lives on, paused: its sound back
             MiniPlayerBridge.setVolume(mMiniVolumeBeforeClose);
         }
     }
@@ -1010,7 +1010,7 @@ public class MobileBrowseActivity extends MobileActivity
     private void syncMiniPlayer() {
         finishMiniClose(); // a card closing when this runs is closed, not brought back
         ExoPlayer player = MiniPlayerBridge.getPlayer();
-        if (player == null || !MiniPlayerBridge.claim(false)) { // MEETUNE: a song stays in MeeTune
+        if (player == null || !MiniPlayerBridge.claim(false)) { // MajaMusic: a song stays in MajaMusic
             hideMiniPlayer();
             return;
         }
@@ -2398,11 +2398,11 @@ public class MobileBrowseActivity extends MobileActivity
         if (heroRow != null) {
             heroRow.removeAllViews();
             float d = getResources().getDisplayMetrics().density;
-            View localCard = com.khepilabs.khepitube.mobile.ui.settings.SettingsHeroTiles.buildGlowingCard(
-                    this, "Local videos", null, R.drawable.ic_menu_folder, true,
+            View localCard = buildLibraryQuickCard(
+                    "Local videos", "Device media", R.drawable.ic_menu_folder, 0xFF8B5CF6,
                     v -> startActivity(new Intent(this, com.khepilabs.khepitube.mobile.ui.localplayer.MajaNextMediaActivity.class)));
-            View downloadsCard = com.khepilabs.khepitube.mobile.ui.settings.SettingsHeroTiles.buildGlowingCard(
-                    this, getString(R.string.header_downloads), null, R.drawable.ic_nav_downloads_outline, false,
+            View downloadsCard = buildLibraryQuickCard(
+                    getString(R.string.header_downloads), "Saved offline", R.drawable.ic_nav_downloads_outline, 0xFF14B8A6,
                     v -> openFromYou(VideoDownloads.SECTION_ID));
             LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             lp1.setMarginEnd(Math.round(6 * d));
@@ -2411,7 +2411,6 @@ public class MobileBrowseActivity extends MobileActivity
             heroRow.addView(localCard, lp1);
             heroRow.addView(downloadsCard, lp2);
         }
-        com.khepilabs.khepitube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_you_avatar_glass), findViewById(R.id.mobile_you_glow_source));
         findViewById(R.id.mobile_you_history_title).setOnClickListener(v -> openFromYou(MediaGroup.TYPE_HISTORY));
         // MEETUBE(you page): the avatar leans with the phone, as the About photo does.
         com.khepilabs.khepitube.mobile.ui.settings.TiltParallax.attach((ViewGroup) findViewById(R.id.mobile_you_avatar_glass), 0.4f,
@@ -2618,8 +2617,8 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
-     * MEETUNE: "Tap the icon to switch to MeeTune" under the brand pill, on Home's own screen only,
-     * until its X closes it or the user first switches to MeeTune. It rides with the pill.
+     * MajaMusic: "Tap the icon to switch to MajaMusic" under the brand pill, on Home's own screen only,
+     * until its X closes it or the user first switches to MajaMusic. It rides with the pill.
      */
     private void syncMeeTuneHint() {
         View hint = findViewById(R.id.mobile_meetune_hint);
@@ -2707,23 +2706,58 @@ public class MobileBrowseActivity extends MobileActivity
 
         if (!library.isEmpty()) {
             addYouGroupLabel(getString(R.string.mobile_you_library));
-            addYouLines(library, 4); // MEETUBE(you page): small tiles, like Explore
+            addYouLines(library, 4);
         }
+    }
 
-        // Explore section removed per user preference.
+    private View buildLibraryQuickCard(CharSequence title, CharSequence subtitle,
+            @androidx.annotation.DrawableRes int iconRes, int accentColor, View.OnClickListener onClick) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_maja_settings_card);
+        int pad = Math.round(14 * d);
+        card.setPadding(pad, pad, pad, pad);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setOnClickListener(onClick);
 
-        // MEETUBE(you page): a tiny faint link at the very bottom to About
-        TextView about = new TextView(this);
-        about.setText(getString(R.string.mobile_you_about) + "  ›");
-        about.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        about.setTextColor(0xFFA78BFA);
-        about.setGravity(android.view.Gravity.CENTER);
-        int pad = Math.round(14 * getResources().getDisplayMetrics().density);
-        about.setPadding(pad, pad * 2, pad, pad);
-        about.setOnClickListener(v -> startActivity(com.khepilabs.khepitube.mobile.ui.settings.MobileSettingsActivity.intent(this,
-                com.khepilabs.khepitube.mobile.ui.settings.SettingsPages.ABOUT)));
-        mYouRows.addView(about, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        int box = Math.round(40 * d);
+        android.graphics.drawable.GradientDrawable badge = new android.graphics.drawable.GradientDrawable();
+        badge.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        badge.setColor((accentColor & 0x00FFFFFF) | 0x26000000);
+        icon.setBackground(badge);
+        int ip = Math.round(9 * d);
+        icon.setPadding(ip, ip, ip, ip);
+        icon.setImageResource(iconRes);
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(accentColor));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(box, box);
+        ilp.setMarginEnd(Math.round(12 * d));
+        card.addView(icon, ilp);
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
+        tvTitle.setTextSize(14.5f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setMaxLines(1);
+        tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        textCol.addView(tvTitle);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setText(subtitle);
+        tvSub.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface_secondary));
+        tvSub.setTextSize(12f);
+        tvSub.setMaxLines(1);
+        tvSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        textCol.addView(tvSub);
+
+        card.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return card;
     }
 
     private void showNotificationsSheet() {
@@ -4210,7 +4244,7 @@ public class MobileBrowseActivity extends MobileActivity
 
         List<DownloadItem> items = new ArrayList<>();
         for (DownloadItem item : DownloadRegistry.instance(this).itemsNewestFirst()) {
-            if (!item.song) items.add(item); // MeeTune's songs are not on this page
+            if (!item.song) items.add(item); // MajaMusic's songs are not on this page
         }
         Set<String> shown = new HashSet<>();
         for (Video card : downloadCards()) {
@@ -4483,7 +4517,7 @@ public class MobileBrowseActivity extends MobileActivity
         super.onResume();
         mPreview.schedule();
         mTopBar.syncMark(this);
-        syncMeeTuneHint(); // MEETUNE
+        syncMeeTuneHint(); // MajaMusic
         mBottomNav.setLabelVisibilityMode(NavTabs.showLabels(this) // MEETUBE(nav labels)
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
         // MAJA: Top bar shows Search, Notification, then Settings (no Cast).

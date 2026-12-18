@@ -162,7 +162,7 @@ final class StoragePage {
         TextView songs = null;
         for (int i = 0; i < labels.length; i++) {
             values[i] = line(root, context.getString(labels[i]), i == 0 ? 12 : 8)[1];
-            if (i == 1) { // MEETUNE: the songs MeeTune cached, part of the cache above
+            if (i == 1) { // MajaMusic: the songs MajaMusic cached, part of the cache above
                 songs = line(root, context.getString(R.string.meetune_storage_songs), 8)[1];
             }
         }

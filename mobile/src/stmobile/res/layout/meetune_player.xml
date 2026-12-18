@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MEETUNE: the music look of the player (MeeTunePlayerSkin), over the whole watch page while a
-     MeeTune song plays: the art full-bleed at the top fading out into its own blur, the song, a thick
+<!-- MajaMusic: the music look of the player (MajaMusicPlayerSkin), over the whole watch page while a
+     MajaMusic song plays: the art full-bleed at the top fading out into its own blur, the song, a thick
      bar, the transport, the volume, and Lyrics / Cast / Up next. Text is white on the art's dark
      scrim in both themes, as the video player's is; the buttons are glowing glass over the art. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,7 +26,7 @@
         android:contentDescription="@null"
         android:scaleType="centerCrop" />
 
-    <!-- Darker on a bright cover (MeeTunePlayerSkin.dimForCover), so the white buttons stay clear (#323). -->
+    <!-- Darker on a bright cover (MajaMusicPlayerSkin.dimForCover), so the white buttons stay clear (#323). -->
     <View
         android:id="@+id/meetune_player_scrim"
         android:layout_width="match_parent"
@@ -36,7 +36,7 @@
 
     <!-- The art's lower part fades out to nothing, so it melts into its own blur under the controls. -->
     <view
-        class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$FadeImage"
+        class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$FadeImage"
         android:id="@+id/meetune_player_art"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -49,7 +49,7 @@
     <!-- The song's moving cover (MeeTuneCanvas), muted and looping over the still one; the skin
          keeps it on the cover's place, size and motion every frame. -->
     <view
-        class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$FadeFrame"
+        class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$FadeFrame"
         android:id="@+id/meetune_player_canvas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -199,7 +199,7 @@
         </LinearLayout>
 
         <view
-            class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$LyricsScroll"
+            class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$LyricsScroll"
             android:id="@+id/meetune_player_lyrics_scroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -270,7 +270,7 @@
                 android:textSize="14sp" />
 
             <view
-                class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$QueueList"
+                class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$QueueList"
                 android:id="@+id/meetune_player_queue_list"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -306,7 +306,7 @@
             android:textColor="#8CFFFFFF"
             android:textSize="12sp" />
 
-        <!-- MEETUNE(smooth switch): once, after the first eased skip, until its X closes it. -->
+        <!-- MajaMusic(smooth switch): once, after the first eased skip, until its X closes it. -->
         <com.khepilabs.khepitube.mobile.ui.common.GlassView
             android:id="@+id/meetune_player_smooth_hint"
             android:layout_width="match_parent"
@@ -467,7 +467,7 @@
         </LinearLayout>
 
         <view
-            class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$GlowSeek"
+            class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$GlowSeek"
                     android:background="@null"
             android:id="@+id/meetune_player_seek"
             android:layout_width="match_parent"
@@ -518,7 +518,7 @@
                 android:layout_weight="1">
 
                 <view
-                    class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$GlowIcon"
+                    class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$GlowIcon"
                     android:id="@+id/meetune_player_previous"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
@@ -536,7 +536,7 @@
                 android:layout_weight="1">
 
                 <view
-                    class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$GlowIcon"
+                    class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$GlowIcon"
                     android:id="@+id/meetune_player_play"
                     android:layout_width="124dp"
                     android:layout_height="124dp"
@@ -554,7 +554,7 @@
                 android:layout_weight="1">
 
                 <view
-                    class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$GlowIcon"
+                    class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$GlowIcon"
                     android:id="@+id/meetune_player_next"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
@@ -605,7 +605,7 @@
                 android:clipToPadding="false">
 
                 <view
-                    class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$GlowSeek"
+                    class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$GlowSeek"
                     android:background="@null"
                     android:id="@+id/meetune_player_volume"
                     android:layout_width="match_parent"
@@ -676,7 +676,7 @@
                 android:paddingEnd="14dp">
 
                 <view
-                    class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$EqBars"
+                    class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$EqBars"
                     android:id="@+id/meetune_player_eq"
                     android:layout_width="14dp"
                     android:layout_height="14dp" />
@@ -762,7 +762,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1">
 
-                <!-- MEETUNE(play mode): Autoplay, Shuffle, Repeat this song or stop after it, a tap each. -->
+                <!-- MajaMusic(play mode): Autoplay, Shuffle, Repeat this song or stop after it, a tap each. -->
                 <com.khepilabs.khepitube.mobile.ui.common.GlassView
                     android:layout_width="48dp"
                     android:layout_height="48dp"

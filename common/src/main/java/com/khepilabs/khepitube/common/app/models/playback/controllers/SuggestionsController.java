@@ -754,7 +754,7 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     /**
-     * MEETUNE: (playing, the usual next) -> the next. After a song MeeTune plays it is the next song
+     * MajaMusic: (playing, the usual next) -> the next. After a song MajaMusic plays it is the next song
      * of its YouTube Music radio (songs, not YouTube's video suggestions), and whatever is picked
      * stays a song; a MeeTube video gets the usual next back unchanged.
      */
@@ -800,9 +800,13 @@ public class SuggestionsController extends BasePlayerController {
             }
         }
 
-        // MEETUNE: after a MeeTune song, MeeTune picks (its radio's next) and keeps the pick a song.
+        // Keep music/audio autoplay within category while preventing A->B->A loops.
         if (sMusicNext != null) {
-            result = sMusicNext.apply(getVideo(), result);
+            Video musicNext = sMusicNext.apply(getVideo(), result);
+            if (musicNext != null && (currentId == null || !currentId.equals(musicNext.videoId))
+                    && !wasRecentlyPlayed(musicNext.videoId)) {
+                result = musicNext;
+            }
         }
 
         return result;
@@ -852,8 +856,8 @@ public class SuggestionsController extends BasePlayerController {
             }
         }
 
-        // MEETUNE: Previous from a song stays a song - the shared queue's MeeTube video before it
-        // opened MeeTube's player over MeeTune.
+        // MajaMusic: Previous from a song stays a song - the shared queue's MeeTube video before it
+        // opened MeeTube's player over MajaMusic.
         java.util.function.Predicate<Video> music = VideoStateController.sOwnHistory;
         if (result != null && music != null && music.test(getVideo()) && !music.test(result)) {
             return null;
@@ -903,7 +907,7 @@ public class SuggestionsController extends BasePlayerController {
             return false;
         }
 
-        return getPrevious() != null; // MEETUNE: same rule, so a first song's Previous restarts it
+        return getPrevious() != null; // MajaMusic: same rule, so a first song's Previous restarts it
     }
 
     private Video getPreviousFromGroup(Video current) {

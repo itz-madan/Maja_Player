@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material "blur_on" - MeeTune's player menu: Ambient blur. Tinted where used. -->
+<!-- Material "blur_on" - MajaMusic's player menu: Ambient blur. Tinted where used. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

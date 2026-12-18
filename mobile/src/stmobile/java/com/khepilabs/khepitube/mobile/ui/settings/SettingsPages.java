@@ -104,7 +104,7 @@ public final class SettingsPages {
             case CUSTOMIZE_EFFECTS:
                 return AppPages.customizeEffects(context);
             case FEEDS:
-                return withHero(AppPages.feeds(context), R.drawable.ic_settings_feeds, R.drawable.ic_settings_customize);
+                return AppPages.feeds(context);
             case FEEDS_TABS:
                 return AppPages.tabs(context);
             case FEEDS_HIDDEN:
@@ -114,19 +114,19 @@ public final class SettingsPages {
             case PLAYER_BUTTONS:
                 return AppPages.playerButtons(context);
             case PRIVACY:
-                return withHero(AppPages.privacy(context), R.drawable.ic_settings_privacy, R.drawable.ic_settings_general);
+                return AppPages.privacy(context);
             case PLAYBACK:
-                return withHero(PlayerPages.playback(context), R.drawable.ic_settings_playback, R.drawable.ic_settings_quality);
+                return PlayerPages.playback(context);
             case QUALITY:
-                return withHero(PlayerPages.quality(context), R.drawable.ic_settings_quality, R.drawable.ic_settings_playback);
+                return PlayerPages.quality(context);
             case AUDIO:
-                return withHero(PlayerPages.audio(context), R.drawable.ic_settings_audio, R.drawable.ic_settings_playback);
+                return PlayerPages.audio(context);
             case CAPTIONS:
-                return withHero(PlayerPages.captions(context), R.drawable.ic_settings_captions, R.drawable.ic_settings_customize);
+                return PlayerPages.captions(context);
             case SPONSORBLOCK:
-                return withHero(PlayerPages.sponsorBlock(context), R.drawable.ic_settings_sponsorblock, R.drawable.ic_settings_playback);
+                return PlayerPages.sponsorBlock(context);
             case DEARROW:
-                return withHero(PlayerPages.deArrow(context), R.drawable.ic_settings_dearrow, R.drawable.ic_settings_customize);
+                return PlayerPages.deArrow(context);
             case DOWNLOADS:
                 return DownloadPages.downloads(context);
             case NOTIFICATIONS:
@@ -138,7 +138,7 @@ public final class SettingsPages {
             case BATTERY:
                 return battery(context);
             case ADVANCED:
-                return withHero(PlayerPages.advanced(context), R.drawable.ic_settings_advanced, R.drawable.ic_settings_general);
+                return PlayerPages.advanced(context);
             case LOCAL_MEDIA:
                 return localMedia(context);
             case ABOUT:
@@ -161,7 +161,6 @@ public final class SettingsPages {
         rows.add(SettingsRow.page(R.drawable.ic_settings_customize, context.getString(R.string.mobile_settings_customize),
                 context.getString(R.string.mobile_settings_customize_summary), CUSTOMIZE)
                 .summary(() -> customizeSummary(context)));
-        SettingsHeroTiles.promoteTopTwo(rows, R.drawable.ic_settings_general, R.drawable.ic_settings_customize);
         rows.add(SettingsRow.header("App preferences"));
         rows.add(SettingsRow.page(R.drawable.ic_menu_folder, "Local Media Player",
                 "Gestures, speed, orientation and playback", LOCAL_MEDIA));
@@ -203,7 +202,6 @@ public final class SettingsPages {
         rows.add(SettingsRow.toggle("Volume gesture", "Swipe vertically on the right side",
                 () -> com.khepilabs.khepitube.mobile.ui.localplayer.MajaLocalPlayerPrefs.isVolumeGesture(context),
                 on -> com.khepilabs.khepitube.mobile.ui.localplayer.MajaLocalPlayerPrefs.setVolumeGesture(context, on)));
-        SettingsHeroTiles.promoteTopTwo(rows, R.drawable.ic_settings_customize, R.drawable.ic_settings_audio);
         rows.add(SettingsRow.header("Gestures"));
         rows.add(SettingsRow.toggle("Seek gesture", "Swipe horizontally to scrub",
                 () -> com.khepilabs.khepitube.mobile.ui.localplayer.MajaLocalPlayerPrefs.isSeekGesture(context),
@@ -402,9 +400,6 @@ public final class SettingsPages {
         rows.add(icon(R.drawable.ic_about_code, SettingsRow.action("MAJA (itz-madan)",
                 "github.com/itz-madan/Maja_Player",
                 page -> Utils.openLinkExt(page.requireContext(), "https://github.com/itz-madan/Maja_Player"))));
-        rows.add(icon(R.drawable.ic_about_code, SettingsRow.action("MeeTube (yashoncode)",
-                "Mobile UI & features base · github.com/yashoncode/meetube",
-                page -> Utils.openLinkExt(page.requireContext(), "https://github.com/yashoncode/meetube"))));
         rows.add(icon(R.drawable.ic_about_code, SettingsRow.action("SmartTube (yuliskov)",
                 "Player & YouTube backend · github.com/yuliskov/SmartTube",
                 page -> Utils.openLinkExt(page.requireContext(), "https://github.com/yuliskov/SmartTube"))));

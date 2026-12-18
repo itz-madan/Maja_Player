@@ -149,13 +149,15 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // MEETUBE(glass): the top bar frosts the rows scrolling under it.
-        com.khepilabs.khepitube.mobile.ui.common.Glass.blur(view.findViewById(R.id.settings_bar), view.findViewById(R.id.settings_blur_target));
+        // Clean solid Settings bar (no liquid glass blur in Settings).
+        View settingsBar = view.findViewById(R.id.settings_bar);
+        if (settingsBar != null) {
+            settingsBar.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.mobile_color_background));
+        }
         if (SettingsPages.ROOT.equals(mPageId)) {
             View search = view.findViewById(R.id.settings_search_field);
             search.setVisibility(View.VISIBLE);
-            // MEETUBE(glass): frosted over the page; the rows start below it and scroll under it.
-            com.khepilabs.khepitube.mobile.ui.common.Glass.blur(search, view.findViewById(R.id.settings_blur_target));
+            search.setBackgroundResource(R.drawable.bg_maja_settings_card);
             ((ViewGroup.MarginLayoutParams) search.getLayoutParams()).topMargin += Math.round(4 * getResources().getDisplayMetrics().density);
             mList.setPadding(mList.getPaddingLeft(),
                     getResources().getDimensionPixelSize(R.dimen.mobile_settings_bar_height)

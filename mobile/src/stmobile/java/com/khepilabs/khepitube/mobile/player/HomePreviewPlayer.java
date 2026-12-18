@@ -126,7 +126,7 @@ public final class HomePreviewPlayer {
                 ExoPlayer player = player();
                 player.setMediaSource(result);
                 player.setVolume(mMuted ? 0f : 1f);
-                if (!mMuted) com.khepilabs.khepitube.mobile.ui.meetune.MeeTubeSongPill.quiet(); // MEETUNE(song pill): the preview's sound wins
+                if (!mMuted) com.khepilabs.khepitube.mobile.ui.majamusic.MajaSongPill.quiet(); // MajaMusic(song pill): the preview's sound wins
                 player.prepare();
                 player.setPlayWhenReady(true);
                 NetPath.log("home-preview play video=" + mVideoId);
@@ -145,7 +145,7 @@ public final class HomePreviewPlayer {
     public void setMuted(boolean muted) {
         mMuted = muted;
         if (mPlayer != null) {
-            if (!muted) com.khepilabs.khepitube.mobile.ui.meetune.MeeTubeSongPill.quiet(); // MEETUNE(song pill): turned up, the song pauses
+            if (!muted) com.khepilabs.khepitube.mobile.ui.majamusic.MajaSongPill.quiet(); // MajaMusic(song pill): turned up, the song pauses
             mPlayer.setVolume(muted ? 0f : 1f);
         }
     }

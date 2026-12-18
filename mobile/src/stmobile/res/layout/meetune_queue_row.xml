@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MEETUNE: a song on the player's queue page: its grip (gone on the playing song), cover, names,
+<!-- MajaMusic: a song on the player's queue page: its grip (gone on the playing song), cover, names,
      the playing song's bars, and remove. White on the player's tinted backdrop in both themes. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -69,7 +69,7 @@
     </LinearLayout>
 
     <view
-        class="com.khepilabs.khepitube.mobile.ui.playback.MeeTunePlayerSkin$EqBars"
+        class="com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin$EqBars"
         android:id="@+id/meetune_queue_bars"
         android:layout_width="30dp"
         android:layout_height="32dp"

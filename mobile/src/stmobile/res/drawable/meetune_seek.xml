@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MEETUNE: the music player's thick round bars (song position, volume). The played part is
+<!-- MajaMusic: the music player's thick round bars (song position, volume). The played part is
      clear here: GlowSeek draws it as a pill, so it starts round instead of as a sliver. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background" android:gravity="center_vertical|fill_horizontal">

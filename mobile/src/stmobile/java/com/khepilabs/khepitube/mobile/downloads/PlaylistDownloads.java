@@ -58,7 +58,7 @@ public final class PlaylistDownloads {
         return enqueue(context, videos, quality, false, callback);
     }
 
-    /** {@code song}: MeeTune's, sound only at {@code quality} (AUDIO or AUDIO_LOW), listed in its Library > Downloads. */
+    /** {@code song}: MajaMusic's, sound only at {@code quality} (AUDIO or AUDIO_LOW), listed in its Library > Downloads. */
     public static Disposable enqueue(Context context, List<Video> videos, int quality, boolean song, Callback callback) {
         Context app = context.getApplicationContext();
         return Observable.<int[]>create(emitter -> {

@@ -293,9 +293,9 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
-        <!-- MEETUNE: the music screen (Home / Explore / Library / Search). -->
+        <!-- MajaMusic: the music screen (Home / Explore / Library / Search). -->
         <activity
-            android:name="com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneActivity"
+            android:name="com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicActivity"
             android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"

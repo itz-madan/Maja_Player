@@ -749,7 +749,7 @@
     <string name="mobile_about_credit_ru">Russian translation (#194)</string>
     <string name="mobile_about_credit_icons">Red CRT, Chrome Play, Pixel Play, Starry Night and GTA VI app icons (#193)</string>
     <string name="mobile_about_credit_smarttube">SmartTube: the player and the YouTube backend MAJA runs on</string>
-    <string name="mobile_about_credit_newtube">NewTube / MeeTube: the phone app MAJA grew from</string>
+    <string name="mobile_about_credit_newtube">MAJA: clean, ad-free video and music experience</string>
     <string name="mobile_about_credit_backdrop">Backdrop: the liquid glass lens on the bars</string>
     <string name="mobile_about_credit_autoeq">AutoEq: the headphone correction profiles</string>
     <string name="mobile_about_site_url" translatable="false">https://github.com/itz-madan/Maja_Player</string>

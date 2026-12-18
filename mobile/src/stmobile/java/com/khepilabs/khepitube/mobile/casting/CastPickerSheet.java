@@ -27,7 +27,7 @@ import com.khepilabs.khepitube.tv.R;
 import androidx.media3.exoplayer.ExoPlayer;
 import com.khepilabs.khepitube.common.app.models.data.Video;
 import com.khepilabs.khepitube.mobile.ui.common.Haptics;
-import com.khepilabs.khepitube.mobile.ui.meetune.MeeTune;
+import com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic;
 import com.khepilabs.khepitube.mobile.ui.playback.MiniPlayerBridge;
 import com.khepilabs.khepitube.mobile.ui.playback.MobilePlaybackActivity;
 import com.khepilabs.khepitube.mobile.casting.castv2.CastV2Discovery;
@@ -242,7 +242,7 @@ public class CastPickerSheet {
 
     /**
      * MEETUBE(issue #253): a connected car (Android Auto, or the car's own screen) is offered for a
-     * MeeTune song, and only a tap sends it there: the song from where it is, then its Up next.
+     * MajaMusic song, and only a tap sends it there: the song from where it is, then its Up next.
      */
     private boolean addCarRow() {
         Video video;

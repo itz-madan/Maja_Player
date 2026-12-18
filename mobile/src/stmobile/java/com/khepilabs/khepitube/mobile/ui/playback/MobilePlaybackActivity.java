@@ -515,8 +515,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private PlaybackPresenter mPresenter;
     private Media3PlayerInitializer mPlayerInitializer;
     private Media3PlayerController mExoPlayerController;
-    /** MEETUNE: the crossfade between MeeTune songs (Settings > Crossfade; off at 0 s). */
-    private final MeeTuneCrossfade mCrossfade = new MeeTuneCrossfade(this, new MeeTuneCrossfade.Host() {
+    /** MajaMusic: the crossfade between MajaMusic songs (Settings > Crossfade; off at 0 s). */
+    private final MajaMusicCrossfade mCrossfade = new MajaMusicCrossfade(this, new MajaMusicCrossfade.Host() {
         @Override
         public Media3PlayerController controller() {
             return mExoPlayerController;
@@ -537,8 +537,8 @@ public class MobilePlaybackActivity extends MobileActivity
         public boolean crossfades() {
             Video video = getVideo();
             if (video == null || video.finishOnEnded || mPresenter == null
-                    || !com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(video)
-                    || !com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.musicPlayer(MobilePlaybackActivity.this)) {
+                    || !com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(video)
+                    || !com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.musicPlayer(MobilePlaybackActivity.this)) {
                 return false;
             }
             int mode = com.khepilabs.khepitube.common.app.models.playback.QueuePlaybackMode.apply(
@@ -554,7 +554,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         @Override
         public int maxAudioBitrate() {
-            return com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.maxAudioBitrate(MobilePlaybackActivity.this);
+            return com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.maxAudioBitrate(MobilePlaybackActivity.this);
         }
 
         @Override
@@ -617,10 +617,10 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean mBackgroundAudioMode;
     /** MEETUBE(audio-only): the headphones button is on - the video track stays dropped on screen too. */
     private boolean mAudioOnly;
-    /** MEETUNE: the music look, made the first time a MeeTune song plays (else never). */
+    /** MajaMusic: the music look, made the first time a MajaMusic song plays (else never). */
     @Nullable
-    private MeeTunePlayerSkin mMeeTune;
-    /** MEETUNE: sound-only was switched on for a song, so the next plain video turns it back off. */
+    private MajaMusicPlayerSkin mMeeTune;
+    /** MajaMusic: sound-only was switched on for a song, so the next plain video turns it back off. */
     private boolean mMeeTuneAudioOnly;
     /** MEETUBE(audio-only): the live session's state, for the mini card's headphones button. */
     public static volatile boolean sAudioOnly;
@@ -749,7 +749,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mPresenter.onViewInitialized();
 
         createPlayerObjects();
-        mCrossfade.start(); // MEETUNE(crossfade)
+        mCrossfade.start(); // MajaMusic(crossfade)
 
         registerPipReceiver();
 
@@ -811,10 +811,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 restored.pendingPosMs = savedMs >= 5_000 ? savedMs : 0;
                 NetPath.log("playback-activity restore=process-death video=" + restored.videoId
                         + " posMs=" + restored.pendingPosMs);
-                // MEETUNE(restore-song): MeeTune's song marks live in memory and died with the process;
+                // MajaMusic(restore-song): MajaMusic's song marks live in memory and died with the process;
                 // unmarked, the song came back as a MeeTube video in MeeTube's mini player.
                 if (savedInstanceState.getBoolean(STATE_MUSIC)) {
-                    com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.keep(restored);
+                    com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.keep(restored);
                 }
                 mPresenter.onNewVideo(restored); // loads now, or pends until the engine initializes
                 return;
@@ -858,7 +858,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (video != null && video.hasVideo() && !video.isLocal()) {
             outState.putString(STATE_VIDEO, video.toString());
             outState.putLong(STATE_POSITION_MS, getPositionMs());
-            outState.putBoolean(STATE_MUSIC, com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(video));
+            outState.putBoolean(STATE_MUSIC, com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(video));
         }
     }
 
@@ -2443,7 +2443,7 @@ public class MobilePlaybackActivity extends MobileActivity
     protected void onResume() {
         super.onResume();
         if (mMeeTune != null) {
-            mMeeTune.restore(); // MEETUNE: back from the mini card, the music look comes back
+            mMeeTune.restore(); // MajaMusic: back from the mini card, the music look comes back
         }
         if (MiniPlayerBridge.isActive() && MiniPip.isHostEntering()) {
             // MEETUBE(mini-pip): resumed only because Home under us left for its PiP task; the
@@ -3233,7 +3233,7 @@ public class MobilePlaybackActivity extends MobileActivity
         });
     }
 
-    // MEETUNE: MeeTube and MeeTune share this one player but each keeps its own session. The side
+    // MajaMusic: MeeTube and MajaMusic share this one player but each keeps its own session. The side
     // whose song or video is replaced by the other side's parks it here; going back to that side
     // brings it back paused where it was (MiniPlayerBridge.claim), parking the other one in turn.
     private static final class Parked {
@@ -3255,8 +3255,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 || Helpers.equals(item.videoId, previous.videoId)) {
             return;
         }
-        boolean music = com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(previous);
-        if (music == com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(item)) {
+        boolean music = com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(previous);
+        if (music == com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(item)) {
             return;
         }
         Parked parked = new Parked();
@@ -3292,7 +3292,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * the closed one is gone (not parked). False when the other side has none: close as before.
      */
     boolean closeToParked() {
-        boolean music = com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(getVideo());
+        boolean music = com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(getVideo());
         if (!restoreParked(!music)) {
             return false;
         }
@@ -3528,7 +3528,7 @@ public class MobilePlaybackActivity extends MobileActivity
         Insets bars = Build.VERSION.SDK_INT >= 30 ? insets.getInsetsIgnoringVisibility(
                 WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout())
                 : super.contentInsets(insets);
-        // MEETUNE(status bar): the song's blurred cover runs up under the status bar and down under the
+        // MajaMusic(status bar): the song's blurred cover runs up under the status bar and down under the
         // gesture bar (the skin keeps its handle and controls clear of them); the watch page under the
         // skin is hidden meanwhile.
         return mMeeTune != null && mMeeTune.isShown() ? Insets.of(bars.left, 0, bars.right, 0) : bars;
@@ -4305,7 +4305,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (audioOnly && isShortsMode()) {
             return;
         }
-        mMeeTuneAudioOnly = false; // a choice made here is the user's; MeeTune sets it again after its own
+        mMeeTuneAudioOnly = false; // a choice made here is the user's; MajaMusic sets it again after its own
         mAudioOnly = audioOnly;
         sAudioOnly = audioOnly;
         mAudioButton.setSelected(audioOnly);
@@ -4320,23 +4320,23 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     // ---------------------------------------------------------------------------------
-    // MEETUNE: a song started from MeeTune plays here in the music look. Nothing below runs for a
-    // MeeTube video: updateMeeTune only hides a skin that exists and undoes MeeTune's own sound-only.
+    // MajaMusic: a song started from MajaMusic plays here in the music look. Nothing below runs for a
+    // MeeTube video: updateMeeTune only hides a skin that exists and undoes MajaMusic's own sound-only.
 
-    /** MeeTune's Streaming quality changed: the song playing takes it at once. */
+    /** MajaMusic's Streaming quality changed: the song playing takes it at once. */
     void applyMeeTuneQuality() {
-        if (mExoPlayerController != null && com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(getVideo())) {
-            mExoPlayerController.setMaxAudioBitrate(com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.maxAudioBitrate(this));
+        if (mExoPlayerController != null && com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(getVideo())) {
+            mExoPlayerController.setMaxAudioBitrate(com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.maxAudioBitrate(this));
         }
     }
 
     private void updateMeeTune(@Nullable Video item) {
-        boolean music = item != null && com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(item)
-                && com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.musicPlayer(this);
-        com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneEq.setPlaying(music); // MeeTune's equalizer: its songs only
-        if (mExoPlayerController != null) { // MeeTune's Streaming quality: its songs only
+        boolean music = item != null && com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(item)
+                && com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.musicPlayer(this);
+        com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicEq.setPlaying(music); // MajaMusic's equalizer: its songs only
+        if (mExoPlayerController != null) { // MajaMusic's Streaming quality: its songs only
             mExoPlayerController.setMaxAudioBitrate(music
-                    ? com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.maxAudioBitrate(this) : Integer.MAX_VALUE);
+                    ? com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.maxAudioBitrate(this) : Integer.MAX_VALUE);
         }
         if (!music) {
             if (mMeeTune != null) {
@@ -4344,12 +4344,12 @@ public class MobilePlaybackActivity extends MobileActivity
                 ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
             }
             if (item != null && mMeeTuneAudioOnly && mAudioOnly) {
-                setAudioOnly(false, false); // MeeTune turned it on; the video gets its picture back
+                setAudioOnly(false, false); // MajaMusic turned it on; the video gets its picture back
             }
             return;
         }
         if (mMeeTune == null) {
-            mMeeTune = new MeeTunePlayerSkin(findViewById(R.id.mobile_player_container), meeTuneControls());
+            mMeeTune = new MajaMusicPlayerSkin(findViewById(R.id.mobile_player_container), meeTuneControls());
         }
         mMeeTune.bind(item);
         // Back from the video's full screen: the song player keeps the status bar (it stayed hidden).
@@ -4357,14 +4357,14 @@ public class MobilePlaybackActivity extends MobileActivity
         if (!isLandscape()) applySystemBarsForOrientation(Configuration.ORIENTATION_PORTRAIT);
         mMeeTune.show();
         ViewCompat.requestApplyInsets(findViewById(android.R.id.content));
-        if (com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.audioOnly(this) && !mAudioOnly) {
+        if (com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.audioOnly(this) && !mAudioOnly) {
             setAudioOnly(true, false);
             mMeeTuneAudioOnly = true;
         }
     }
 
-    private MeeTunePlayerSkin.Controls meeTuneControls() {
-        return new MeeTunePlayerSkin.Controls() {
+    private MajaMusicPlayerSkin.Controls meeTuneControls() {
+        return new MajaMusicPlayerSkin.Controls() {
             @Override public long position() {
                 return mExoPlayerController != null ? mExoPlayerController.getPositionMs() : 0;
             }
@@ -4407,7 +4407,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 return new ArrayList<>(mRelatedVideos);
             }
             @Override public void play(Video video) {
-                com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.keep(video);
+                com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.keep(video);
                 onRelatedClicked(video);
             }
             @Override public void like() {
@@ -4429,13 +4429,13 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * MEETUNE: the music player's More is the song's own glass menu, as on MeeTune's lists, with
+     * MajaMusic: the music player's More is the song's own glass menu, as on MajaMusic's lists, with
      * the player's rows: Upgrade quality (only while Streaming quality caps the sound), Sleep timer,
      * Lyrics offset and Send log.
      */
-    /** MEETUNE: a song is playing, so the sleep timer says song instead of video. */
+    /** MajaMusic: a song is playing, so the sleep timer says song instead of video. */
     private boolean meeTuneSong() {
-        return com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(getVideo());
+        return com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(getVideo());
     }
 
     private void showMeeTuneMenu() {
@@ -4443,40 +4443,40 @@ public class MobilePlaybackActivity extends MobileActivity
         if (video == null || isFinishing()) {
             return;
         }
-        com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row upgrade =
-                com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.maxAudioBitrate(this) < Integer.MAX_VALUE && mExoPlayerController != null
-                ? new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_upgrade, R.string.meetune_upgrade_quality, () -> {
+        com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row upgrade =
+                com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.maxAudioBitrate(this) < Integer.MAX_VALUE && mExoPlayerController != null
+                ? new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_upgrade, R.string.meetune_upgrade_quality, () -> {
                     mExoPlayerController.setMaxAudioBitrate(Integer.MAX_VALUE); // this song; the next one takes the setting again
                     com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(this, R.string.meetune_upgraded);
                 }) : null;
-        com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.showForPlayer(this, video,
+        com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.showForPlayer(this, video,
                 () -> getOnBackPressedDispatcher().onBackPressed(), upgrade,
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_games,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_games,
                         R.string.meetune_games, () -> mMeeTune.openGames(this)),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_sleep_timer,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_player_sleep_timer,
                         R.string.mobile_player_sleep_timer, this::showSleepTimerSheet),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_speed,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_player_speed,
                         R.string.mobile_player_speed, this::showSpeedSheet),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_player_volume_up,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_player_volume_up,
                         R.string.meetune_volume, this::playerVolumeLabel, this::showVolumeSheet),
-                com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.karaoke(this),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_video, R.string.meetune_canvas,
-                        () -> com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.canvas(this, video, mMeeTune.canvasIsLoop(),
+                com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.karaoke(this),
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_video, R.string.meetune_canvas,
+                        () -> com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.canvas(this, video, mMeeTune.canvasIsLoop(),
                                 () -> mMeeTune.reloadCanvas(video))),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
-                        () -> getString(com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.ambient(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
+                        () -> getString(com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.ambient(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> {
-                            com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.setAmbient(this, !com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.ambient(this));
+                            com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.setAmbient(this, !com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.ambient(this));
                             mMeeTune.applyAmbient();
                         }),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_mobile_tune, R.string.meetune_lyrics_offset,
-                        () -> com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.lyricsOffset(this,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_mobile_tune, R.string.meetune_lyrics_offset,
+                        () -> com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.lyricsOffset(this,
                                 mMeeTune::lyricsOffset, mMeeTune::setLyricsOffset)),
-                new com.khepilabs.khepitube.mobile.ui.meetune.MeeTuneSongMenu.Row(R.drawable.ic_about_bug_report, R.string.meetune_send_log,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_about_bug_report, R.string.meetune_send_log,
                         () -> com.khepilabs.khepitube.common.misc.DiagnosticLog.share(this)));
     }
 
-    /** MEETUNE: Up next as a list of songs; a pick stays in the music look. */
+    /** MajaMusic: Up next as a list of songs; a pick stays in the music look. */
     /** The audio-only cover: {@code video}'s thumbnail, dimmed, with the headphones over it. */
     private void showAudioCover(@Nullable Video video) {
         if (!mAudioOnly || isShortsMode() || video == null || mPlayerView == null) {
@@ -6903,7 +6903,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
         @Override
         public void onTimelineChanged(androidx.media3.common.Timeline timeline, int reason) {
-            // A song opened from MeeTune carries no live flag: the stream says so, so the video
+            // A song opened from MajaMusic carries no live flag: the stream says so, so the video
             // view shows LIVE and a still bar like any live video, not a clock that keeps counting.
             Video video = getVideo();
             if (video != null && !video.isLive && mPlayer != null && mPlayer.isCurrentMediaItemLive()) {
@@ -8336,7 +8336,7 @@ public class MobilePlaybackActivity extends MobileActivity
             return PlayerContainerLayout.SWIPE_NONE;
         }
         mSwipeDownRawX = downRawX;
-        if (mMeeTune != null && mMeeTune.isShown()) { // MEETUNE: the music look only swipes down, to minimize
+        if (mMeeTune != null && mMeeTune.isShown()) { // MajaMusic: the music look only swipes down, to minimize
             return direction == PlayerContainerLayout.DOWN && canStartDismissDrag() && !mMeeTune.holdsSwipeDown(downRawX, downRawY)
                     ? SWIPE_MINIMIZE : PlayerContainerLayout.SWIPE_NONE;
         }
@@ -9016,7 +9016,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 return;
             }
             computeMorphTarget(sourceBounds);
-            if (mMeeTune != null && mMeeTune.isShown()) mMeeTune.openFrom(sourceBounds, frame); // MEETUNE: a song card's cover
+            if (mMeeTune != null && mMeeTune.isShown()) mMeeTune.openFrom(sourceBounds, frame); // MajaMusic: a song card's cover
             applyMorph(1f);
             mContainer.setVisibility(View.VISIBLE);
             mContainer.postOnAnimation(() -> animateMorph(0f, durationMs, Motion.EMPHASIZED, () -> {
@@ -9056,7 +9056,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // video remains fully opaque above it.
         float contentAlpha = Math.max(0f, 1f - f * 5f);
         if (mMeeTune != null && mMeeTune.isShown()) {
-            // MEETUNE: the music page slides down after the finger, over a blurring MeeTune; the
+            // MajaMusic: the music page slides down after the finger, over a blurring MajaMusic; the
             // (sound-only) video box it covered would fly to a card corner the pill is not at.
             mMeeTune.follow(f);
             mVideoArea.setAlpha(f > 0f ? 0f : 1f);
@@ -9611,7 +9611,7 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /** X tapped on the Browse mini bar: stop playback and quietly retire this hidden activity. */
-    /** MEETUNE: the music pill's next button, while the song plays minimized. */
+    /** MajaMusic: the music pill's next button, while the song plays minimized. */
     void nextFromMiniPlayer() {
         if (mPresenter != null) {
             mPresenter.onNextClicked();
@@ -9626,11 +9626,11 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mPresenter != null) {
             mPresenter.onFinish();
         }
-        // finishReally(false) (not finish()): the card's host (Browse or MeeTune) is already in the
+        // finishReally(false) (not finish()): the card's host (Browse or MajaMusic) is already in the
         // foreground; finish()'s root-screen branch would send the whole app to the background when
         // the player was deep-linked (no parent view), yanking Browse away mid-scroll. And no parent
         // launch either: with the player at the task's root it relaunched MeeTube's Home over
-        // MeeTune when a song's card was swiped away.
+        // MajaMusic when a song's card was swiped away.
         finishReally(false);
     }
 
@@ -9734,9 +9734,9 @@ public class MobilePlaybackActivity extends MobileActivity
         if (com.khepilabs.khepitube.mobile.ui.localplayer.MajaLocalPlayerPrefs.isSkipAutoplayCountdown(this)) {
             return false;
         }
-        // MEETUNE: a music app plays the next song at once; the countdown held it ~5 s and broke the crossfade.
-        if (com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.isMusic(getVideo())
-                && com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.musicPlayer(this)) {
+        // MajaMusic: a music app plays the next song at once; the countdown held it ~5 s and broke the crossfade.
+        if (com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.isMusic(getVideo())
+                && com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.musicPlayer(this)) {
             return false;
         }
         showControls(false);
@@ -11388,9 +11388,9 @@ public class MobilePlaybackActivity extends MobileActivity
                 : getResources().getQuantityString(R.plurals.mobile_settings_minutes, minutes, minutes);
     }
 
-    /** The volume this player plays at: a song's MeeTune Volume, or a video's Player volume, 0.1 to 2. */
+    /** The volume this player plays at: a song's MajaMusic Volume, or a video's Player volume, 0.1 to 2. */
     private float playerVolume() {
-        return meeTuneSong() ? com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.volume(this)
+        return meeTuneSong() ? com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.volume(this)
                 : PlayerData.instance(this).getPlayerVolume();
     }
 
@@ -11399,8 +11399,8 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * Volume boost from the player's menu (MeeTube's gear and MeeTune's More), the same 10%..200%
-     * slider as Settings > Player volume and MeeTune's Volume, so it's not three pages deep.
+     * Volume boost from the player's menu (MeeTube's gear and MajaMusic's More), the same 10%..200%
+     * slider as Settings > Player volume and MajaMusic's Volume, so it's not three pages deep.
      */
     private void showVolumeSheet() {
         cancelAutoHide();
@@ -11468,7 +11468,7 @@ public class MobilePlaybackActivity extends MobileActivity
                                     face.set(percent, false);
                                     float vol = percent * 0.01f;
                                     com.khepilabs.khepitube.mobile.player.AudioEffects.applyPlayerVolume(vol);
-                                    if (song) com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.setVolume(MobilePlaybackActivity.this, vol);
+                                    if (song) com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.setVolume(MobilePlaybackActivity.this, vol);
                                     else PlayerData.instance(MobilePlaybackActivity.this).setPlayerVolume(vol);
                                 })
                                 .setOnCancelListener(dlg -> promptingBoost[0] = false)
@@ -11494,7 +11494,7 @@ public class MobilePlaybackActivity extends MobileActivity
                     volume = 1f;
                     s.setProgress(18);
                 }
-                if (song) com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.setVolume(MobilePlaybackActivity.this, volume);
+                if (song) com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.setVolume(MobilePlaybackActivity.this, volume);
                 else PlayerData.instance(MobilePlaybackActivity.this).setPlayerVolume(volume);
             }
         });
@@ -11504,6 +11504,10 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     private void showSleepTimerSheet() {
+        showSleepTimerDialog();
+    }
+
+    private void showSleepTimerSheetLegacyUnused() {
         cancelAutoHide();
 
         BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(this));
@@ -11577,7 +11581,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     private void applySpeed(float speed, boolean confirm) {
         if (meeTuneSong()) { // MEETUBE(issue #265): songs' own speed; the videos' stays as it was
-            com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.setSpeed(this, speed);
+            com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.setSpeed(this, speed);
             setSpeed(speed);
             if (confirm) {
                 com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(this, getString(R.string.mobile_speed_toast, speedLabel(speed)));
@@ -13573,7 +13577,7 @@ public class MobilePlaybackActivity extends MobileActivity
     public void prebuildNextSource(MediaItemFormatInfo formatInfo, boolean preloadMedia) {
         mExoPlayerController.prebuildNextSource(formatInfo, preloadMedia);
         if (preloadMedia) {
-            mCrossfade.analyzeNext(formatInfo); // MEETUNE(automix): the next song is known; find both beats
+            mCrossfade.analyzeNext(formatInfo); // MajaMusic(automix): the next song is known; find both beats
         }
         if (preloadMedia && mShorts != null && !mBackgroundAudioMode) {
             mShorts.preparePeek(formatInfo, mExoPlayerController); // MEETUBE(shorts peek)
@@ -13825,7 +13829,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public void setSpeed(float speed) {
         if (meeTuneSong()) { // MEETUBE(issue #265): a song keeps its own speed, and the video speed stays saved
-            mExoPlayerController.setSpeed(com.khepilabs.khepitube.mobile.ui.meetune.MeeTune.speed(this), false);
+            mExoPlayerController.setSpeed(com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.speed(this), false);
             return;
         }
         mExoPlayerController.setSpeed(speed);
@@ -13941,7 +13945,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (item != null && item != getVideo() && mExoPlayerController != null) {
             mExoPlayerController.setOnVideoLoaded(null);
         }
-        parkOtherSide(item); // MEETUNE: before mMiniQueue below is the new video's
+        parkOtherSide(item); // MajaMusic: before mMiniQueue below is the new video's
         // MEETUBE(issue #233): every Shorts entry reaches here before replacing the old Video or
         // resetting its position. Keep the original object: copy() drops playlistParams/localUri.
         if (item != null && item.belongsToShorts()) {

@@ -14,7 +14,7 @@ import com.khepilabs.khepitube.tv.R;
 import java.util.function.Consumer;
 
 /**
- * MEETUBE(app label): the name in the top-left brand pill, MeeTube's or MeeTune's, picked by the
+ * MEETUBE(app label): the name in the top-left brand pill, MeeTube's or MajaMusic's, picked by the
  * user (Customization). Up to {@link #MAX} characters; saved empty, the app's own name comes back.
  */
 public final class BrandLabel {

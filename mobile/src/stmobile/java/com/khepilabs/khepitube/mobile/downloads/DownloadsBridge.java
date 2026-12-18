@@ -60,7 +60,7 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
             List<DownloadItem> items = DownloadRegistry.instance(mContext).itemsNewestFirst();
             Map<String, Video> alive = new HashMap<>();
             for (DownloadItem item : items) {
-                if (item.song) continue; // MEETUNE: songs are on MeeTune's own Downloads
+                if (item.song) continue; // MajaMusic: songs are on MajaMusic's own Downloads
                 Video card = videoFor(item);
                 alive.put(item.id, card);
                 result.add(card);
@@ -71,7 +71,7 @@ public final class DownloadsBridge implements VideoDownloads.Handler {
         return result;
     }
 
-    /** MEETUNE: a downloaded song's file (sound only), so MeeTune plays it from the phone; null when none is here. */
+    /** MajaMusic: a downloaded song's file (sound only), so MajaMusic plays it from the phone; null when none is here. */
     @Nullable
     public String localSongUri(String videoId) {
         String mediaUri = com.khepilabs.khepitube.mobile.ui.common.MajaLocalMedia.localUriFor(videoId);

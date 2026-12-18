@@ -380,7 +380,7 @@ public class GlassView extends FrameLayout {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         mRimRect.set(0, 0, w, h);
-        // MEETUNE(fold): the mini pill and its two circles resize every frame while the bar folds;
+        // MajaMusic(fold): the mini pill and its two circles resize every frame while the bar folds;
         // compiling a fresh AGSL shader per frame (rim and lens) stuttered. One each, new uniforms.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (mHighlight == null) mHighlight = highlight(w, h, radius(w, h));
@@ -462,7 +462,7 @@ public class GlassView extends FrameLayout {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !mLiquid) {
             return frost;
         }
-        if (mLens == null) mLens = new RuntimeShader(REFRACTION_AGSL); // MEETUNE(fold): compiled once
+        if (mLens == null) mLens = new RuntimeShader(REFRACTION_AGSL); // MajaMusic(fold): compiled once
         RuntimeShader lens = (RuntimeShader) mLens;
         lens.setFloatUniform("size", w, h);
         lens.setFloatUniform("radius", radius(w, h));

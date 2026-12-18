@@ -18,12 +18,12 @@ import com.khepilabs.khepitube.tv.R;
 import com.khepilabs.khepitube.mobile.ui.browse.NavBloom;
 
 /**
- * MeeTube's floating glass tab bar as one piece, for screens other than the main one (MeeTune):
+ * MeeTube's floating glass tab bar as one piece, for screens other than the main one (MajaMusic):
  * the system-inset fix, the glow (NavBloom), the tab-names setting, OG Mode docking, the liquid
  * lens a switch glides (NavLens) or the nudge without it, and a finger dragged along the bar.
  * Same constants and motion as MobileBrowseActivity's bar.
  * ponytail: MobileBrowseActivity still runs its own copy (Shorts, Search button and the held-tab
- * hint are woven into it); move it onto this class once MeeTune's bar has been lived with.
+ * hint are woven into it); move it onto this class once MajaMusic's bar has been lived with.
  */
 public final class GlassNavBar {
     public interface Listener {

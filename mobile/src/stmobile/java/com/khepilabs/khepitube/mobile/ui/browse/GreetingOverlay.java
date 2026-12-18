@@ -25,7 +25,7 @@ import java.util.Calendar;
 
 /**
  * MEETUBE(greeting): a held brand pill frosts the whole screen (a full-screen glass over the page)
- * with a greeting for the time of day. MeeTube and MeeTune each show their own stats, timer and
+ * with a greeting for the time of day. MeeTube and MajaMusic each show their own stats, timer and
  * shortcuts. A tap anywhere else, or Back, closes it.
  */
 public final class GreetingOverlay {
@@ -57,9 +57,9 @@ public final class GreetingOverlay {
     };
 
     public GreetingOverlay(ComponentActivity activity, View overlay, View blurTarget,
-                           boolean meeTune, Runnable meeTuneSettings) {
+                           boolean MajaMusic, Runnable MajaMusicSettings) {
         mActivity = activity;
-        mMeeTune = meeTune;
+        mMeeTune = MajaMusic;
         mOverlay = overlay;
         mBlurTarget = blurTarget;
         mContent = overlay.findViewById(R.id.mobile_greet_content);
@@ -72,17 +72,17 @@ public final class GreetingOverlay {
         mContent.addView(mStats);
         frost(mStats);
         ((TextView) mStats.findViewById(R.id.stats_hero_label)).setText(
-                meeTune ? R.string.meetune_stats_hero_label : R.string.mobile_stats_hero_label);
+                MajaMusic ? R.string.meetune_stats_hero_label : R.string.mobile_stats_hero_label);
         mTimer = LayoutInflater.from(activity).inflate(R.layout.item_mobile_greet_focus, mContent, false);
         mContent.addView(mTimer);
         frost(mTimer);
         mTimer.findViewById(R.id.focus_label).setOnClickListener(this::pickMinutes);
         mTimer.findViewById(R.id.focus_toggle).setOnClickListener(this::toggleTimer);
-        if (meeTune) {
-            // MEETUNE(greeting): give the longer Sleep timer label room beside the button.
+        if (MajaMusic) {
+            // MajaMusic(greeting): give the longer Sleep timer label room beside the button.
             mTimer.setMinimumWidth(mTimer.getLayoutParams().width);
             mTimer.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            addOption(mContent, R.drawable.ic_mobile_settings, R.string.meetune_settings, meeTuneSettings);
+            addOption(mContent, R.drawable.ic_mobile_settings, R.string.meetune_settings, MajaMusicSettings);
             return;
         }
         mTimer.findViewById(R.id.focus_label).setOnLongClickListener(v -> {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MEETUNE: the wide, flat chevron under the transport that toggles focus on the sung line.
+<!-- MajaMusic: the wide, flat chevron under the transport that toggles focus on the sung line.
      a thin see-through stroke. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="40dp"

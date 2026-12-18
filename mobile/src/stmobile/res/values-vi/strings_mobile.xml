@@ -440,7 +440,7 @@
     <string name="mobile_cast_direct_no_wifi">Truyền trực tiếp yêu cầu điện thoại và TV dùng chung một mạng Wi-Fi</string>
     <string name="mobile_cast_link_code">Liên kết bằng mã TV</string>
     <string name="mobile_cast_car">Ô tô</string>
-    <string name="mobile_cast_car_subtitle">MeeTune tiếp tục phát trên ô tô</string>
+    <string name="mobile_cast_car_subtitle">MajaMusic tiếp tục phát trên ô tô</string>
     <string name="mobile_cast_car_playing">Đang phát trên ô tô</string>
     <string name="mobile_cast_link_code_subtitle">Hoạt động với YouTube và MeeTube TV / SmartTube TV</string>
     <string name="mobile_cast_code_hint">Mã gồm 12 chữ số</string>

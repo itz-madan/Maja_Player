@@ -696,7 +696,6 @@ public final class AppUpdates implements AppUpdateCheckerListener {
         if (mPhase != Phase.DOWNLOADING) {
             return;
         }
-
         boolean cancelled = mCancelling;
         mCancelling = false;
 

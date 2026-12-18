@@ -18,7 +18,7 @@ import com.khepilabs.khepitube.common.app.models.data.Video;
 import com.khepilabs.khepitube.mobile.downloads.DownloadOptions;
 import com.khepilabs.khepitube.mobile.ui.localplayer.MajaLocalPlayerPrefs;
 import com.khepilabs.khepitube.mobile.ui.localplayer.MajaTrashStore;
-import com.khepilabs.khepitube.mobile.ui.meetune.MusicApi;
+import com.khepilabs.khepitube.mobile.ui.majamusic.MusicApi;
 
 import java.util.ArrayList;
 import java.util.List;

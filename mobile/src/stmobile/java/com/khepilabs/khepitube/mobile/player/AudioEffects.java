@@ -75,7 +75,7 @@ public final class AudioEffects {
     }
 
     /**
-     * MEETUNE(crossfade): the main player's equalizer and volume boost on the crossfade tail's own
+     * MajaMusic(crossfade): the main player's equalizer and volume boost on the crossfade tail's own
      * session (see {@link #tailSessionId}), released with it. Without them the outgoing song lost
      * the curve at the handoff, a jump in loudness and tone right where the blend starts.
      */
