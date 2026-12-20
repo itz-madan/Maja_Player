@@ -1,22 +1,24 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/itz-madan/Maja_Player/releases/download/v1.0.1/MAJA_1.0.1_arm64-v8a.apk"
+      "https://github.com/itz-madan/Maja_Player/releases/download/v1.0.2/MAJA_1.0.2_arm64-v8a.apk"
     ],
-    "downloadSize_arm64-v8a": 22713542,
+    "downloadSize_arm64-v8a": 18922515,
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/itz-madan/Maja_Player/releases/download/v1.0.1/MAJA_1.0.1_armeabi-v7a.apk"
+      "https://github.com/itz-madan/Maja_Player/releases/download/v1.0.2/MAJA_1.0.2_armeabi-v7a.apk"
     ],
-    "downloadSize_armeabi-v7a": 20702562,
+    "downloadSize_armeabi-v7a": 20702946,
     "downloadUrlList": [
-      "https://github.com/itz-madan/Maja_Player/releases/download/v1.0.1/MAJA_1.0.1_universal.apk"
+      "https://github.com/itz-madan/Maja_Player/releases/download/v1.0.2/MAJA_1.0.2_universal.apk"
     ],
-    "downloadSize": 34807771
+    "downloadSize": 34808155
   },
-  "1.0.1": {
-    "versionCode": 10001,
+  "1.0.2": {
+    "versionCode": 10002,
     "changelog": [
-      "Upgraded floating curved Liquid Glass bottom navbar (64dp bar, 48dp orb, 24dp icons), full scroll-hide clearance with smooth fade, and consistent 4-tab bar (Home, Shorts, Media, Library)",
+      "Bumped version to 1.0.2 (10002) so devices on 1.0.1 detect and download updates properly",
+      "Redesigned Update sheet to match MAJA-Soft: mint status eyebrow, bold version headline, violet/mint checkmark changelog rows with dividers, and full-width violet action pill",
+      "Upgraded floating curved Liquid Glass bottom navbar (64dp bar, 48dp orb, 24dp icons), full scroll-hide clearance, and consistent 4-tab bar (Home, Shorts, Media, Library)",
       "Fixed mini player scroll sync with curved navbar so it never overlaps during scroll",
       "Redesigned Local Media screen with violet radial header, animated 3-way segmented control (Videos, Music, Folders), always-visible Trash Bin button, app-themed Sort and Length bottom sheets, floating play button, and bottom navbar",
       "Upgraded in-video Player settings to a compact 2x2 categorized grid (Picture, Playback, Sound & text, Tools) with clean sub-sheets and back navigation",

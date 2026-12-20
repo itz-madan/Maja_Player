@@ -169,6 +169,10 @@ public class MobileUpdateActivity extends MobileActivity implements AppUpdates.L
 
         @SuppressLint("InflateParams") // a dialog's content: BottomSheetDialog.setContentView gives it its parent
         View content = LayoutInflater.from(this).inflate(R.layout.sheet_mobile_update, null);
+        View closeBtn = content.findViewById(R.id.update_sheet_close);
+        if (closeBtn != null) {
+            closeBtn.setOnClickListener(v -> dismiss());
+        }
         mTitle = content.findViewById(R.id.update_sheet_title);
         com.khepilabs.khepitube.mobile.ui.common.AppIcon.show(content.findViewById(R.id.mobile_update_icon), false);
         mSubtitle = content.findViewById(R.id.update_sheet_subtitle);
@@ -531,32 +535,47 @@ public class MobileUpdateActivity extends MobileActivity implements AppUpdates.L
         }
     }
 
-    /** "What's new in 1.10.5" and its lines as a bullet list (wrapped lines hang under the text). */
+    /** MAJA-Reference Update.jpg: bold "What's new" header + alternating violet/mint checkmark rows. */
     private void addRelease(ReleaseNotes release) {
         TextView header = new TextView(this);
-        // Under the "What's new" title, "What's new in 1.10.5" would say it twice
         header.setText(getString(mMode == MODE_WHATS_NEW ? R.string.mobile_update_version : R.string.mobile_update_whats_new_in,
                 release.versionName));
-        header.setTextColor(ContextCompat.getColor(this, R.color.mobile_color_on_surface));
-        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        header.setTypeface(header.getTypeface(), android.graphics.Typeface.BOLD);
-        header.setPadding(0, dp(16), 0, dp(4));
+        header.setTextColor(0xFFF9F8FF);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        header.setTypeface(null, android.graphics.Typeface.BOLD);
+        header.setPadding(0, dp(16), 0, dp(8));
         mNotes.addView(header);
 
-        int color = ContextCompat.getColor(this, R.color.mobile_color_on_surface_secondary);
+        for (int i = 0; i < release.lines.size(); i++) {
+            String line = release.lines.get(i);
+            if (i > 0) {
+                View divider = new View(this);
+                divider.setBackgroundColor(0x18E2E1FF);
+                mNotes.addView(divider, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
+            }
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.TOP);
+            row.setPadding(0, dp(11), 0, dp(11));
 
-        for (String line : release.lines) {
-            SpannableString text = new SpannableString(line);
-            BulletSpan bullet = Build.VERSION.SDK_INT >= 28 ? new BulletSpan(dp(10), color, dp(2)) : new BulletSpan(dp(10), color);
-            text.setSpan(bullet, 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            TextView check = new TextView(this);
+            check.setText("✓");
+            check.setTextColor(i % 2 == 0 ? 0xFFC5ACFF : 0xFF79E7CE);
+            check.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            check.setTypeface(null, android.graphics.Typeface.BOLD);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(24), LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.setMarginEnd(dp(10));
+            row.addView(check, clp);
 
             TextView item = new TextView(this);
-            item.setText(text);
-            item.setTextColor(color);
+            item.setText(line);
+            item.setTextColor(0xFFEEEEF5);
             item.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            item.setLineSpacing(0, 1.15f);
-            item.setPadding(0, dp(3), 0, dp(3));
-            mNotes.addView(item);
+            item.setLineSpacing(0, 1.18f);
+            row.addView(item, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            mNotes.addView(row);
         }
     }
 
