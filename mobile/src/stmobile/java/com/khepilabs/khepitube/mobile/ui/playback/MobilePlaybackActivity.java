@@ -1047,9 +1047,13 @@ public class MobilePlaybackActivity extends MobileActivity
         // with Player buttons on Minimal, no discs at all (applyButton).
         com.khepilabs.khepitube.mobile.ui.common.GlassSource videoGlass =
                 com.khepilabs.khepitube.mobile.ui.common.Glass.isPlayerFrost(this) ? findViewById(R.id.mobile_player_glass) : null;
+        // MAJA-Player.html .stage controls: frosted #500C0919 pills with 1dp #22FFFFFF rim,
+        // and a 49dp bright #ECFFFFFF play/pause disc with dark #11121B glyph.
         for (View control : new View[] {mBackButton, mAudioButton, mCastButton, mSubtitlesButton, mMoreButton,
                 mPrevButton, mNextButton, mFullscreenButton, mActionsToggle}) {
-            com.khepilabs.khepitube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, dp(4), true);
+            if (control != null) {
+                control.setBackgroundResource(R.drawable.bg_maja_stage_btn);
+            }
         }
         // MEETUBE(toasts): the player's own message pills (zoom, 2x, brightness/volume, chapter,
         // notices, skip) frosted like the app's message pill: the video under them, blurred, always -
@@ -1065,17 +1069,23 @@ public class MobilePlaybackActivity extends MobileActivity
             }
         }
         View time = findViewById(R.id.mobile_player_time);
-        for (View control : new View[] {mPlayPauseButton, mActionsRow, mPlayerLock, mPlayerUnlock}) {
-            com.khepilabs.khepitube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, 0, true);
+        if (mPlayPauseButton != null) {
+            mPlayPauseButton.setBackgroundResource(R.drawable.bg_maja_stage_play);
+            mPlayPauseButton.setImageTintList(android.content.res.ColorStateList.valueOf(0xFF11121B));
         }
-        // the time keeps its see-through pill in every style, Minimal too, and so do speed and quality
+        for (View control : new View[] {mActionsRow, mPlayerLock, mPlayerUnlock}) {
+            if (control != null) {
+                com.khepilabs.khepitube.mobile.ui.common.GlassDrawable.applyButton(control, videoGlass, 0, true);
+            }
+        }
+        // Time, speed, and quality pills use the matching MAJA-Player.html .stage button pill.
         for (View pill : new View[] {time, mSpeedPill, mQualityPill}) {
-            com.khepilabs.khepitube.mobile.ui.common.GlassDrawable.apply(pill, videoGlass, 0);
+            if (pill != null) {
+                pill.setBackgroundResource(R.drawable.bg_maja_stage_btn);
+            }
         }
         if (videoGlass != null) {
-            mGlassControls = new View[] {mBackButton, mAudioButton, mCastButton, mSubtitlesButton, mMoreButton,
-                    mPrevButton, mNextButton, mFullscreenButton, mActionsToggle, mPlayPauseButton, time, mActionsRow,
-                    mPlayerLock, mPlayerUnlock, mSpeedPill, mQualityPill};
+            mGlassControls = new View[] {mActionsRow, mPlayerLock, mPlayerUnlock};
         }
         mDebugViewGroup = findViewById(R.id.mobile_player_debug);
 
@@ -2442,6 +2452,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+        MiniPlayerBridge.trackLiveActivity(this);
         if (mMeeTune != null) {
             mMeeTune.restore(); // MajaMusic: back from the mini card, the music look comes back
         }
@@ -2729,11 +2740,19 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
+    private TextView mSleepBadge;
     private final android.os.Handler mSleepHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private long mSleepEndElapsedMs = 0L;
     private boolean mSleepCloseApp = false;
+    private final Runnable mSleepBadgeTick = new Runnable() {
+        @Override
+        public void run() {
+            updateSleepTimerBadge();
+        }
+    };
     private final Runnable mSleepTask = () -> {
         mSleepEndElapsedMs = 0L;
+        updateSleepTimerBadge();
         if (mExoPlayerController != null) {
             mExoPlayerController.setPlayWhenReady(false);
         }
@@ -2744,78 +2763,224 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     };
 
+    private void updateSleepTimerBadge() {
+        mSleepHandler.removeCallbacks(mSleepBadgeTick);
+        if (mSleepBadge == null) {
+            mSleepBadge = findViewById(R.id.mobile_player_sleep_badge);
+        }
+        if (mSleepBadge == null) {
+            return;
+        }
+        if (SleepTimer.isEndOfVideo()) {
+            mSleepBadge.setText("End");
+            mSleepBadge.setVisibility(View.VISIBLE);
+            return;
+        }
+        long remMs = mSleepEndElapsedMs - android.os.SystemClock.elapsedRealtime();
+        if (remMs > 0) {
+            long totalSec = (remMs + 999L) / 1000L;
+            long hrs = totalSec / 3600L;
+            long mins = (totalSec % 3600L) / 60L;
+            long secs = totalSec % 60L;
+            mSleepBadge.setText(hrs > 0
+                    ? String.format(java.util.Locale.US, "%d:%02d:%02d", hrs, mins, secs)
+                    : String.format(java.util.Locale.US, "%02d:%02d", mins, secs));
+            mSleepBadge.setVisibility(View.VISIBLE);
+            mSleepHandler.postDelayed(mSleepBadgeTick, 1000L);
+        } else {
+            mSleepBadge.setVisibility(View.GONE);
+        }
+    }
+
     private void showSleepTimerDialog() {
+        com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+                new com.google.android.material.bottomsheet.BottomSheetDialog(this);
         float d = getResources().getDisplayMetrics().density;
         int pad = Math.round(20 * d);
         android.widget.LinearLayout root = new android.widget.LinearLayout(this);
         root.setOrientation(android.widget.LinearLayout.VERTICAL);
-        root.setPadding(pad, Math.round(12 * d), pad, Math.round(8 * d));
+        root.setBackgroundResource(R.drawable.bg_mobile_sheet);
+        root.setPadding(pad, Math.round(10 * d), pad, Math.round(22 * d));
+
+        // Drag handle
+        View handle = new View(this);
+        handle.setBackgroundResource(R.drawable.bg_mobile_sheet_handle);
+        android.widget.LinearLayout.LayoutParams hlp = new android.widget.LinearLayout.LayoutParams(
+                Math.round(36 * d), Math.round(4 * d));
+        hlp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        hlp.bottomMargin = Math.round(14 * d);
+        root.addView(handle, hlp);
+
+        // Header: Sleep timer + circular X close button
+        android.widget.LinearLayout header = new android.widget.LinearLayout(this);
+        header.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Sleep timer");
+        tvTitle.setTextSize(18f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_text));
+        header.addView(tvTitle, new android.widget.LinearLayout.LayoutParams(
+                0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        android.widget.ImageButton btnClose = new android.widget.ImageButton(this);
+        btnClose.setImageResource(R.drawable.ic_maja_close);
+        btnClose.setImageTintList(android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(this, R.color.maja_text)));
+        btnClose.setBackgroundResource(R.drawable.bg_maja_circle_btn);
+        btnClose.setPadding(Math.round(8 * d), Math.round(8 * d), Math.round(8 * d), Math.round(8 * d));
+        btnClose.setOnClickListener(v -> sheet.dismiss());
+        header.addView(btnClose, new android.widget.LinearLayout.LayoutParams(
+                Math.round(34 * d), Math.round(34 * d)));
+        android.widget.LinearLayout.LayoutParams headLp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        headLp.bottomMargin = Math.round(12 * d);
+        root.addView(header, headLp);
+
+        View divider = new View(this);
+        divider.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_hairline));
+        android.widget.LinearLayout.LayoutParams dlp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.round(1 * d));
+        dlp.bottomMargin = Math.round(16 * d);
+        root.addView(divider, dlp);
 
         android.widget.TextView tvLabel = new android.widget.TextView(this);
-        tvLabel.setTextSize(16f);
+        tvLabel.setTextSize(17f);
         tvLabel.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvLabel.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
+        tvLabel.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_text));
         final int[] minutes = {30};
         if (mSleepEndElapsedMs > android.os.SystemClock.elapsedRealtime()) {
             int rem = (int) Math.max(1, Math.ceil((mSleepEndElapsedMs - android.os.SystemClock.elapsedRealtime()) / 60000.0));
-            tvLabel.setText("Active: " + rem + " min remaining  •  Set to: 30 min");
+            tvLabel.setText("Active: " + rem + " min left  •  30 minutes");
         } else {
-            tvLabel.setText("Stop after: 30 min");
+            tvLabel.setText("30 minutes");
         }
         root.addView(tvLabel);
 
         android.widget.SeekBar slider = new android.widget.SeekBar(this);
         slider.setMax(23);
         slider.setProgress(5);
+        int mint = androidx.core.content.ContextCompat.getColor(this, R.color.maja_mint);
+        slider.setProgressTintList(android.content.res.ColorStateList.valueOf(mint));
+        slider.setThumbTintList(android.content.res.ColorStateList.valueOf(mint));
+        slider.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x33FFFFFF));
         android.widget.LinearLayout.LayoutParams slp = new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = Math.round(12 * d);
-        slp.bottomMargin = Math.round(12 * d);
+        slp.bottomMargin = Math.round(14 * d);
         root.addView(slider, slp);
+
+        android.widget.LinearLayout presets = new android.widget.LinearLayout(this);
+        presets.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        int[] presetMins = {15, 30, 60, 90};
+        java.util.List<TextView> presetChips = new java.util.ArrayList<>();
+        Runnable refreshChips = () -> {
+            int violet = androidx.core.content.ContextCompat.getColor(this, R.color.maja_violet);
+            int onViolet = androidx.core.content.ContextCompat.getColor(this, R.color.maja_on_violet);
+            int chipBgColor = androidx.core.content.ContextCompat.getColor(this, R.color.maja_chip);
+            int textCol = androidx.core.content.ContextCompat.getColor(this, R.color.maja_text);
+            for (int i = 0; i < presetMins.length; i++) {
+                boolean active = minutes[0] == presetMins[i];
+                TextView c = presetChips.get(i);
+                android.graphics.drawable.GradientDrawable cbg = new android.graphics.drawable.GradientDrawable();
+                cbg.setCornerRadius(20 * d);
+                cbg.setColor(active ? violet : chipBgColor);
+                if (!active) {
+                    cbg.setStroke(Math.round(1 * d), androidx.core.content.ContextCompat.getColor(this, R.color.maja_hairline));
+                }
+                c.setBackground(cbg);
+                c.setTextColor(active ? onViolet : textCol);
+            }
+        };
+
+        for (int i = 0; i < presetMins.length; i++) {
+            int pm = presetMins[i];
+            TextView chip = new TextView(this);
+            chip.setText(pm + " min");
+            chip.setTextSize(13f);
+            chip.setTypeface(null, android.graphics.Typeface.BOLD);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(Math.round(8 * d), Math.round(9 * d), Math.round(8 * d), Math.round(9 * d));
+            android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
+                    0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < presetMins.length - 1) {
+                clp.setMarginEnd(Math.round(8 * d));
+            }
+            chip.setOnClickListener(v -> slider.setProgress((pm / 5) - 1));
+            presetChips.add(chip);
+            presets.addView(chip, clp);
+        }
+        refreshChips.run();
+
         slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
                 minutes[0] = (progress + 1) * 5;
-                tvLabel.setText("Stop after: " + minutes[0] + " min");
+                tvLabel.setText(minutes[0] + " minutes");
+                refreshChips.run();
             }
             @Override public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(android.widget.SeekBar seekBar) {}
         });
 
-        android.widget.LinearLayout presets = new android.widget.LinearLayout(this);
-        presets.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        int[] presetMins = {15, 30, 60, 90, 120};
-        for (int pm : presetMins) {
-            TextView chip = new TextView(this);
-            chip.setText(pm + "m");
-            chip.setTextSize(12f);
-            chip.setTypeface(null, android.graphics.Typeface.BOLD);
-            chip.setTextColor(0xFFFFFFFF);
-            chip.setGravity(android.view.Gravity.CENTER);
-            chip.setBackgroundResource(R.drawable.bg_maja_player_pill);
-            chip.setPadding(Math.round(10 * d), Math.round(6 * d), Math.round(10 * d), Math.round(6 * d));
-            android.widget.LinearLayout.LayoutParams clp = new android.widget.LinearLayout.LayoutParams(
-                    0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            clp.setMarginEnd(Math.round(6 * d));
-            chip.setOnClickListener(v -> slider.setProgress((pm / 5) - 1));
-            presets.addView(chip, clp);
-        }
         android.widget.LinearLayout.LayoutParams plp = new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.bottomMargin = Math.round(10 * d);
+        plp.bottomMargin = Math.round(16 * d);
         root.addView(presets, plp);
 
-        android.widget.CheckBox cbEndOfVideo = new android.widget.CheckBox(this);
-        cbEndOfVideo.setText(meeTuneSong() ? "End of current song" : "End of current video");
-        cbEndOfVideo.setChecked(SleepTimer.isEndOfVideo());
-        cbEndOfVideo.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
-        android.widget.LinearLayout.LayoutParams elp = new android.widget.LinearLayout.LayoutParams(
+        // Grouped toggle panel
+        android.widget.LinearLayout switchPanel = new android.widget.LinearLayout(this);
+        switchPanel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable spBg = new android.graphics.drawable.GradientDrawable();
+        spBg.setCornerRadius(16 * d);
+        spBg.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_chip));
+        spBg.setStroke(Math.round(1 * d), androidx.core.content.ContextCompat.getColor(this, R.color.maja_hairline));
+        switchPanel.setBackground(spBg);
+
+        com.khepilabs.khepitube.mobile.ui.common.GlassSwitch swEndOfVideo =
+                new com.khepilabs.khepitube.mobile.ui.common.GlassSwitch(this);
+        swEndOfVideo.setChecked(SleepTimer.isEndOfVideo());
+        android.widget.LinearLayout row1 = new android.widget.LinearLayout(this);
+        row1.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row1.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row1.setPadding(Math.round(16 * d), Math.round(10 * d), Math.round(14 * d), Math.round(10 * d));
+        TextView tvEnd = new TextView(this);
+        tvEnd.setText(meeTuneSong() ? "End of current song" : "End of current video");
+        tvEnd.setTextSize(15f);
+        tvEnd.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_text));
+        row1.addView(tvEnd, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row1.addView(swEndOfVideo);
+        row1.setOnClickListener(v -> swEndOfVideo.toggle());
+        switchPanel.addView(row1);
+
+        View rowDiv = new View(this);
+        rowDiv.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_hairline));
+        switchPanel.addView(rowDiv, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.round(1 * d)));
+
+        com.khepilabs.khepitube.mobile.ui.common.GlassSwitch swCloseApp =
+                new com.khepilabs.khepitube.mobile.ui.common.GlassSwitch(this);
+        swCloseApp.setChecked(mSleepCloseApp || SleepTimer.isCloseApp());
+        android.widget.LinearLayout row2 = new android.widget.LinearLayout(this);
+        row2.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row2.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row2.setPadding(Math.round(16 * d), Math.round(10 * d), Math.round(14 * d), Math.round(10 * d));
+        TextView tvClose = new TextView(this);
+        tvClose.setText("Close app when finished");
+        tvClose.setTextSize(15f);
+        tvClose.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_text));
+        row2.addView(tvClose, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row2.addView(swCloseApp);
+        row2.setOnClickListener(v -> swCloseApp.toggle());
+        switchPanel.addView(row2);
+
+        android.widget.LinearLayout.LayoutParams swLp = new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-        elp.bottomMargin = Math.round(4 * d);
-        root.addView(cbEndOfVideo, elp);
+        swLp.bottomMargin = Math.round(18 * d);
+        root.addView(switchPanel, swLp);
 
         Runnable syncEndMode = () -> {
-            boolean endMode = cbEndOfVideo.isChecked();
+            boolean endMode = swEndOfVideo.isChecked();
             slider.setEnabled(!endMode);
             slider.setAlpha(endMode ? 0.4f : 1f);
             presets.setAlpha(endMode ? 0.4f : 1f);
@@ -2823,56 +2988,78 @@ public class MobilePlaybackActivity extends MobileActivity
                 presets.getChildAt(i).setEnabled(!endMode);
             }
             if (endMode) {
-                tvLabel.setText(meeTuneSong() ? "Stop at: End of current song" : "Stop at: End of current video");
+                tvLabel.setText(meeTuneSong() ? "End of current song" : "End of current video");
             } else {
-                tvLabel.setText("Stop after: " + minutes[0] + " min");
+                tvLabel.setText(minutes[0] + " minutes");
             }
         };
-        cbEndOfVideo.setOnCheckedChangeListener((buttonView, isChecked) -> syncEndMode.run());
-        if (cbEndOfVideo.isChecked()) {
+        swEndOfVideo.setOnCheckedChangeListener((buttonView, isChecked) -> syncEndMode.run());
+        if (swEndOfVideo.isChecked()) {
             syncEndMode.run();
         }
 
-        android.widget.CheckBox cbCloseApp = new android.widget.CheckBox(this);
-        cbCloseApp.setText("Close app when timer ends");
-        cbCloseApp.setChecked(mSleepCloseApp || SleepTimer.isCloseApp());
-        cbCloseApp.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
-        root.addView(cbCloseApp);
+        // Primary CTA pill button: #C5ACFF with #160F25 text
+        TextView btnStart = new TextView(this);
+        btnStart.setText("Start timer");
+        btnStart.setTextSize(15.5f);
+        btnStart.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnStart.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_on_violet));
+        btnStart.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable startBg = new android.graphics.drawable.GradientDrawable();
+        startBg.setCornerRadius(24 * d);
+        startBg.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_violet));
+        btnStart.setBackground(startBg);
+        btnStart.setPadding(0, Math.round(13 * d), 0, Math.round(13 * d));
+        btnStart.setOnClickListener(v -> {
+            mSleepCloseApp = swCloseApp.isChecked();
+            SleepTimer.setCloseApp(mSleepCloseApp);
+            mSleepHandler.removeCallbacks(mSleepTask);
+            if (swEndOfVideo.isChecked()) {
+                mSleepEndElapsedMs = 0L;
+                SleepTimer.set(SleepTimer.END_OF_VIDEO);
+                updateSleepTimerBadge();
+                com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
+                        this, meeTuneSong() ? "Sleep timer: End of song" : "Sleep timer: End of video");
+            } else {
+                SleepTimer.set(SleepTimer.OFF);
+                long delayMs = minutes[0] * 60_000L;
+                mSleepEndElapsedMs = android.os.SystemClock.elapsedRealtime() + delayMs;
+                mSleepHandler.postDelayed(mSleepTask, delayMs);
+                updateSleepTimerBadge();
+                com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
+                        this, "Sleep timer set for " + minutes[0] + " min");
+            }
+            sheet.dismiss();
+        });
+        root.addView(btnStart, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        com.google.android.material.dialog.MaterialAlertDialogBuilder b =
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.MobileAlertDialog)
-                        .setTitle("Sleep Timer")
-                        .setView(root)
-                        .setPositiveButton("Start", (dialog, which) -> {
-                            mSleepCloseApp = cbCloseApp.isChecked();
-                            SleepTimer.setCloseApp(mSleepCloseApp);
-                            mSleepHandler.removeCallbacks(mSleepTask);
-                            if (cbEndOfVideo.isChecked()) {
-                                mSleepEndElapsedMs = 0L;
-                                SleepTimer.set(SleepTimer.END_OF_VIDEO);
-                                com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
-                                        this, meeTuneSong() ? "Sleep timer: End of song" : "Sleep timer: End of video");
-                            } else {
-                                SleepTimer.set(SleepTimer.OFF);
-                                long delayMs = minutes[0] * 60_000L;
-                                mSleepEndElapsedMs = android.os.SystemClock.elapsedRealtime() + delayMs;
-                                mSleepHandler.postDelayed(mSleepTask, delayMs);
-                                com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
-                                        this, "Sleep timer set for " + minutes[0] + " min");
-                            }
-                        })
-                        .setNegativeButton(android.R.string.cancel, null);
         if (mSleepEndElapsedMs > android.os.SystemClock.elapsedRealtime() || SleepTimer.isEndOfVideo()) {
-            b.setNeutralButton("Turn Off", (dialog, which) -> {
+            TextView btnOff = new TextView(this);
+            btnOff.setText("Turn off timer");
+            btnOff.setTextSize(14f);
+            btnOff.setTypeface(null, android.graphics.Typeface.BOLD);
+            btnOff.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.maja_mint));
+            btnOff.setGravity(android.view.Gravity.CENTER);
+            btnOff.setPadding(0, Math.round(12 * d), 0, Math.round(4 * d));
+            btnOff.setOnClickListener(v -> {
                 mSleepHandler.removeCallbacks(mSleepTask);
                 mSleepEndElapsedMs = 0L;
                 mSleepCloseApp = false;
                 SleepTimer.set(SleepTimer.OFF);
                 SleepTimer.setCloseApp(false);
+                updateSleepTimerBadge();
                 com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(this, "Sleep timer off");
+                sheet.dismiss();
             });
+            android.widget.LinearLayout.LayoutParams olp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            olp.topMargin = Math.round(6 * d);
+            root.addView(btnOff, olp);
         }
-        b.show();
+
+        sheet.setContentView(root);
+        sheet.show();
     }
 
     @Override
@@ -4445,13 +4632,13 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row upgrade =
                 com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.maxAudioBitrate(this) < Integer.MAX_VALUE && mExoPlayerController != null
-                ? new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_upgrade, R.string.meetune_upgrade_quality, () -> {
+                ? new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_maja_music_upgrade, R.string.meetune_upgrade_quality, () -> {
                     mExoPlayerController.setMaxAudioBitrate(Integer.MAX_VALUE); // this song; the next one takes the setting again
                     com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(this, R.string.meetune_upgraded);
                 }) : null;
         com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.showForPlayer(this, video,
                 () -> getOnBackPressedDispatcher().onBackPressed(), upgrade,
-                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_games,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_maja_music_games,
                         R.string.meetune_games, () -> mMeeTune.openGames(this)),
                 new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_player_sleep_timer,
                         R.string.mobile_player_sleep_timer, this::showSleepTimerSheet),
@@ -4460,10 +4647,10 @@ public class MobilePlaybackActivity extends MobileActivity
                 new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_player_volume_up,
                         R.string.meetune_volume, this::playerVolumeLabel, this::showVolumeSheet),
                 com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.karaoke(this),
-                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_video, R.string.meetune_canvas,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_maja_music_video, R.string.meetune_canvas,
                         () -> com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.canvas(this, video, mMeeTune.canvasIsLoop(),
                                 () -> mMeeTune.reloadCanvas(video))),
-                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_meetune_ambient, R.string.meetune_ambient,
+                new com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusicSongMenu.Row(R.drawable.ic_maja_music_ambient, R.string.meetune_ambient,
                         () -> getString(com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.ambient(this) ? R.string.mobile_menu_on : R.string.mobile_menu_off),
                         () -> {
                             com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.setAmbient(this, !com.khepilabs.khepitube.mobile.ui.majamusic.MajaMusic.ambient(this));
@@ -6052,61 +6239,326 @@ public class MobilePlaybackActivity extends MobileActivity
 
         BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(this));
         LinearLayout content = createSheetContent();
+        content.setPadding(dp(16), dp(2), dp(16), dp(20));
 
-        // Mirrors the official app's gear sheet: no title, a handful of everyday rows, icon +
-        // current value on every everyday action; the long tail nests behind "More". Quality opens
-        // the simple YouTube-style picker (Auto + resolutions) - the exhaustive TV HQ dialog stays
-        // reachable for power users deeper in that sheet.
-        addMenuRow(content, sheet, R.drawable.ic_player_quality, R.string.mobile_player_quality,
-                currentQualityLabel(), true, this::showQualitySheet);
-        // Audio track, like YouTube: only on videos that ship more than one language (dubs).
-        List<AudioTrackChoices.Choice> audioChoices = audioTrackChoices();
-        if (audioChoices.size() > 1) {
-            AudioTrackChoices.Choice playing = AudioTrackChoices.selected(audioChoices);
-            addMenuRow(content, sheet, R.drawable.ic_player_audio_track,
-                    R.string.mobile_player_audio_track, playing != null ? playing.label : null,
-                    true, this::showAudioTrackSheet);
-        }
-        // Captions: the native captions sheet (same target as long-pressing the overlay CC button).
-        addMenuRow(content, sheet, R.drawable.ic_player_cc, R.string.mobile_player_subtitles,
-                currentCaptionsLabel(), true, this::showCaptionsSheet);
-        if (transcriptTrack() != null) {
-            addMenuRow(content, sheet, R.drawable.ic_player_transcript, R.string.mobile_transcript,
-                    null, true, this::showTranscriptSheet);
-        }
-        // Speed: the native preset sheet; the exhaustive TV dialog nests behind its "More speeds".
-        addMenuRow(content, sheet, R.drawable.ic_player_speed, R.string.mobile_player_speed,
-                currentSpeedLabel(), true, this::showSpeedSheet);
-        // MEETUBE(issue #236): Settings > Player's equalizer, here so a preset fits the video playing.
-        addMenuRow(content, sheet, R.drawable.ic_player_equalizer, R.string.mobile_settings_equalizer,
-                com.khepilabs.khepitube.mobile.ui.settings.EqualizerSheet.summary(this).toString(), true,
-                () -> showPlayerSheet(com.khepilabs.khepitube.mobile.ui.settings.EqualizerSheet.create(this)));
-        addMenuRow(content, sheet, R.drawable.ic_player_volume_up, R.string.mobile_settings_player_volume,
-                playerVolumeLabel(), true, this::showVolumeSheet);
-        addMenuRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_player_autoplay,
-                stateLabel(isAutoplayOn()), false, this::toggleAutoplay);
-        addMenuRow(content, sheet, R.drawable.ic_player_sleep_timer, R.string.mobile_player_sleep_timer,
-                sleepTimerLabel(), true, this::showSleepTimerSheet);
-        if (Helpers.isPictureInPictureSupported(this)) {
-            addMenuRow(content, sheet, R.drawable.ic_player_pip, R.string.mobile_player_pip,
-                    null, false, this::enterPipFromMenu);
-        }
-        // MEETUBE(ambient): the video's colours around it - on unless turned off here or in Settings.
-        addMenuRow(content, sheet, R.drawable.ic_player_brightness_high, R.string.mobile_settings_ambient,
-                stateLabel(AmbientGlow.isOn(this)), false, this::toggleAmbient);
-        // MEETUBE(issue #108): this Short, out of the Shorts player into the regular one.
-        if (mShorts != null && mShorts.isActive()) {
-            addMenuRow(content, sheet, R.drawable.ic_player_fullscreen, R.string.mobile_menu_watch_regular,
-                    null, false, this::openShortAsVideo);
-            // MEETUBE(issue #134): Settings > Playback > When a short ends, here too.
-            addMenuRow(content, sheet, R.drawable.ic_player_autoplay, R.string.mobile_shorts_autoscroll,
-                    stateLabel(!PlayerTweaksData.instance(this).isLoopShortsEnabled()), false, this::toggleShortsAutoscroll);
-        }
-        addMenuRow(content, sheet, R.drawable.ic_mobile_settings, R.string.mobile_menu_more,
-                null, true, this::openPlayerMoreMenu);
+        // MAJA-Reference Controls.jpg: Header "Player settings" + close X circle
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(14);
+        TextView title = new TextView(this);
+        title.setText("Player settings");
+        title.setTextColor(0xFFF9F8FF);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        header.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(buildSheetCircleBtn(R.drawable.ic_sheet_close, "Close", sheet::dismiss));
+        content.addView(header, hlp);
+
+        // 2x2 Category Grid: Picture | Playback  /  Sound & text | Tools
+        LinearLayout row1 = new LinearLayout(this);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams r1lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        r1lp.bottomMargin = dp(10);
+        row1.addView(buildControlsCategoryTile(sheet, R.drawable.ic_player_zoom,
+                "Picture", "Quality & zoom", false, () -> openPlayerCategorySheet(0)),
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row1.addView(new View(this), new LinearLayout.LayoutParams(dp(10), 1));
+        row1.addView(buildControlsCategoryTile(sheet, R.drawable.ic_player_speed,
+                "Playback", "Speed & timer", true, () -> openPlayerCategorySheet(1)),
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        content.addView(row1, r1lp);
+
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.addView(buildControlsCategoryTile(sheet, R.drawable.ic_player_audio_track,
+                "Sound & text", "Audio & captions", false, () -> openPlayerCategorySheet(2)),
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row2.addView(new View(this), new LinearLayout.LayoutParams(dp(10), 1));
+        row2.addView(buildControlsCategoryTile(sheet, R.drawable.ic_mobile_settings,
+                "Tools", "Queue & offline", true, () -> openPlayerCategorySheet(3)),
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        content.addView(row2, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         sheet.setContentView(sheetRoot(content));
         showPlayerSheet(sheet);
+    }
+
+    private View buildSheetCircleBtn(int iconRes, String desc, Runnable onClick) {
+        ImageButton btn = new ImageButton(this);
+        btn.setImageResource(iconRes);
+        btn.setContentDescription(desc);
+        btn.setColorFilter(0xFFF9F8FF);
+        btn.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        btn.setPadding(dp(9), dp(9), dp(9), dp(9));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(0xFF2A2A40);
+        btn.setBackground(bg);
+        btn.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(36)));
+        btn.setOnClickListener(v -> onClick.run());
+        return btn;
+    }
+
+    private View buildControlsCategoryTile(BottomSheetDialog parentSheet, int iconRes, String title,
+                                           String subtitle, boolean mintAccent, Runnable action) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.HORIZONTAL);
+        tile.setGravity(Gravity.CENTER_VERTICAL);
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        tile.setPadding(dp(14), dp(16), dp(12), dp(16));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(dp(18));
+        bg.setColor(0xFF242436);
+        bg.setStroke(Math.max(1, dp(1)), 0x28E2E1FF);
+        tile.setBackground(bg);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(mintAccent ? 0xFF79E7CE : 0xFFC5ACFF);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(22), dp(22));
+        ilp.setMarginEnd(dp(11));
+        tile.addView(icon, ilp);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(0xFFF9F8FF);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setMaxLines(1);
+        texts.addView(tvTitle);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setText(subtitle);
+        tvSub.setTextColor(0xFFBABDD4);
+        tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        tvSub.setMaxLines(1);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(2);
+        texts.addView(tvSub, slp);
+
+        tile.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        tile.setOnClickListener(v -> {
+            if (mSheetHandingOff == parentSheet) return;
+            parentSheet.dismiss();
+            action.run();
+        });
+        return tile;
+    }
+
+    private void openPlayerCategorySheet(int group) {
+        if (mPresenter == null) return;
+        cancelAutoHide();
+
+        String heading = group == 0 ? "Picture"
+                : group == 1 ? "Playback"
+                : group == 2 ? "Sound & text" : "Tools";
+
+        BottomSheetDialog sheet = Haptics.watch(new BottomSheetDialog(this));
+        LinearLayout content = createSheetContent();
+        content.setPadding(dp(16), dp(2), dp(16), dp(18));
+
+        // MAJA-Reference group0..3.jpg: Back arrow circle + Category title + Close X circle
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(10);
+
+        View backBtn = buildSheetCircleBtn(R.drawable.ic_mobile_back_arrow, "Back", () -> {
+            sheet.dismiss();
+            openPlayerMenu();
+        });
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(36), dp(36));
+        blp.setMarginEnd(dp(12));
+        header.addView(backBtn, blp);
+
+        TextView title = new TextView(this);
+        title.setText(heading);
+        title.setTextColor(0xFFF9F8FF);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        header.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(buildSheetCircleBtn(R.drawable.ic_sheet_close, "Close", sheet::dismiss));
+        content.addView(header, hlp);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_maja_panel);
+        card.setPadding(0, dp(4), 0, dp(4));
+        content.addView(card, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        if (group == 0) {
+            // group0.jpg: Picture
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_quality,
+                    R.string.mobile_player_quality, currentQualityLabel(), true, this::showQualitySheet);
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_zoom,
+                    R.string.mobile_menu_zoom, zoomLabel(), true, () -> openPlayerOption(R.id.action_video_zoom, false));
+            if (Helpers.isPictureInPictureSupported(this)) {
+                addPlayerCardRow(card, sheet, R.drawable.ic_player_pip,
+                        R.string.mobile_player_pip, null, false, this::enterPipFromMenu);
+            }
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_brightness_high,
+                    R.string.mobile_settings_ambient, stateLabel(AmbientGlow.isOn(this)), false, this::toggleAmbient);
+        } else if (group == 1) {
+            // group1.jpg: Playback
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_speed,
+                    R.string.mobile_player_speed, currentSpeedLabel(), true, this::showSpeedSheet);
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_autoplay,
+                    R.string.mobile_player_autoplay, stateLabel(isAutoplayOn()), false, this::toggleAutoplay);
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_repeat,
+                    R.string.mobile_menu_repeat, null, true, () -> openPlayerOption(R.id.action_repeat, true));
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_shuffle,
+                    R.string.mobile_menu_shuffle, stateLabel(isShuffling()), false, this::toggleShuffleMode);
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_sleep_timer,
+                    R.string.mobile_player_sleep_timer, sleepTimerLabel(), true, this::showSleepTimerSheet);
+            if (mShorts != null && mShorts.isActive()) {
+                addPlayerCardRow(card, sheet, R.drawable.ic_player_fullscreen,
+                        R.string.mobile_menu_watch_regular, null, false, this::openShortAsVideo);
+                addPlayerCardRow(card, sheet, R.drawable.ic_player_autoplay,
+                        R.string.mobile_shorts_autoscroll,
+                        stateLabel(!PlayerTweaksData.instance(this).isLoopShortsEnabled()),
+                        false, this::toggleShortsAutoscroll);
+            }
+        } else if (group == 2) {
+            // group2.jpg: Sound & text
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_volume_up,
+                    R.string.mobile_settings_player_volume, playerVolumeLabel(), true, this::showVolumeSheet);
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_equalizer,
+                    R.string.mobile_settings_equalizer,
+                    com.khepilabs.khepitube.mobile.ui.settings.EqualizerSheet.summary(this).toString(), true,
+                    () -> showPlayerSheet(com.khepilabs.khepitube.mobile.ui.settings.EqualizerSheet.create(this)));
+            List<AudioTrackChoices.Choice> audioChoices = audioTrackChoices();
+            if (audioChoices.size() > 1) {
+                AudioTrackChoices.Choice playing = AudioTrackChoices.selected(audioChoices);
+                addPlayerCardRow(card, sheet, R.drawable.ic_player_audio_track,
+                        R.string.mobile_player_audio_track, playing != null ? playing.label : null,
+                        true, this::showAudioTrackSheet);
+            }
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_cc,
+                    R.string.mobile_player_subtitles, currentCaptionsLabel(), true, this::showCaptionsSheet);
+            if (transcriptTrack() != null) {
+                addPlayerCardRow(card, sheet, R.drawable.ic_player_transcript,
+                        R.string.mobile_transcript, null, true, this::showTranscriptSheet);
+            }
+        } else {
+            // group3.jpg: Tools
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_playlist_add,
+                    R.string.mobile_menu_playlist_add, null, true, () -> openPlayerOption(R.id.action_playlist_add, false));
+            if (VideoDownloads.canDownload(getVideo()) || currentDownload() != null) {
+                addPlayerCardRow(card, sheet, R.drawable.ic_watch_download,
+                        R.string.dialog_download, downloadStateLabel(), true, this::onDownloadTapped);
+            }
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_queue,
+                    R.string.mobile_menu_queue, null, true, () -> openPlayerOption(R.id.action_playback_queue, false));
+            boolean statsOn = getButtonState(R.id.action_video_stats) == BUTTON_ON;
+            addPlayerCardRow(card, sheet, R.drawable.ic_player_stats,
+                    R.string.mobile_menu_stats, stateLabel(statsOn), false, () -> openPlayerOption(R.id.action_video_stats, false));
+        }
+
+        sheet.setContentView(sheetRoot(content));
+        showPlayerSheet(sheet);
+    }
+
+    private View buildPlayerQuickCard(BottomSheetDialog sheet, int iconRes, String title,
+                                      String subtitle, boolean mintAccent, Runnable action) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                mintAccent ? new int[]{0xFF164340, 0xFF102326} : new int[]{0xFF392859, 0xFF201A30});
+        bg.setCornerRadius(dp(20));
+        bg.setStroke(Math.max(1, dp(1)), 0x26FFFFFF);
+        card.setBackground(bg);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(mintAccent ? 0xFF99EBD9 : 0xFFD8BAFF);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(22), dp(22));
+        ilp.bottomMargin = dp(12);
+        card.addView(icon, ilp);
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(0xFFFFFFFF);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        card.addView(tvTitle);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setText(subtitle);
+        tvSub.setTextColor(0xFFD1D2EE);
+        tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(2);
+        card.addView(tvSub, slp);
+
+        card.setOnClickListener(v -> {
+            if (mSheetHandingOff == sheet) return;
+            action.run();
+        });
+        return card;
+    }
+
+    private LinearLayout addPlayerMenuSection(LinearLayout content, String heading) {
+        TextView header = new TextView(this);
+        header.setText(heading);
+        header.setTextColor(getColorInt(R.color.maja_mint));
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        header.setTypeface(null, android.graphics.Typeface.BOLD);
+        header.setLetterSpacing(0.14f);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(16);
+        hlp.bottomMargin = dp(8);
+        hlp.setMarginStart(dp(6));
+        content.addView(header, hlp);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_maja_panel);
+        card.setPadding(0, dp(4), 0, dp(4));
+        content.addView(card, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return card;
+    }
+
+    private void addPlayerCardRow(LinearLayout card, BottomSheetDialog sheet, int iconRes,
+                                  int labelRes, String trailing, boolean chevron, Runnable action) {
+        int index = card.getChildCount();
+        if (index > 0) {
+            View divider = new View(this);
+            divider.setBackgroundColor(0x16E2E1FF);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
+            dlp.setMarginStart(dp(54));
+            dlp.setMarginEnd(dp(14));
+            card.addView(divider, dlp);
+        }
+        int rowIndex = (index + 1) / 2;
+        addMenuRow(card, sheet, iconRes, labelRes, trailing, chevron, action);
+        View addedRow = card.getChildAt(card.getChildCount() - 1);
+        if (addedRow instanceof LinearLayout) {
+            View leading = ((LinearLayout) addedRow).getChildAt(0);
+            if (leading instanceof ImageView) {
+                ((ImageView) leading).setColorFilter(rowIndex % 2 == 1 ? 0xFF79E7CE : 0xFFC5ACFF);
+            }
+        }
     }
 
     /**
@@ -6114,7 +6566,8 @@ public class MobilePlaybackActivity extends MobileActivity
      * mode switch says - Settings, or the gear sheet's own row.
      */
     private void applyAmbientSetting() {
-        boolean ambient = AmbientGlow.isOn(this);
+        // MAJA: disabled ambient video-sampled gradient behind title/channel/comments for a clean dark watch page.
+        boolean ambient = false;
         if (ambient && mAmbient == null && mVideoTexture != null && mWatchContent != null) {
             mAmbient = new AmbientGlow(mWatchContent, mVideoTexture, ambientPageColor());
             mAmbient.setBar(findViewById(android.R.id.content)); // the status bar glows too
@@ -6207,30 +6660,55 @@ public class MobilePlaybackActivity extends MobileActivity
 
         // Repeat mode -> playback-mode dialog (long-click path always opens the picker; the plain
         // click just cycles). The dialog includes Shuffle among its radio options too.
-        addMenuRow(content, sheet, R.drawable.ic_player_repeat, R.string.mobile_menu_repeat,
-                null, true, () -> openPlayerOption(R.id.action_repeat, true));
-        // Dedicated Shuffle toggle (SHUFFLE <-> ALL) for quick access.
-        addMenuRow(content, sheet, R.drawable.ic_player_shuffle, R.string.mobile_menu_shuffle,
-                stateLabel(shuffleOn), false, this::toggleShuffleMode);
-        // Video zoom: how the picture fills the player (PlayerUIController.onVideoZoom).
-        addMenuRow(content, sheet, R.drawable.ic_player_zoom, R.string.mobile_menu_zoom,
-                zoomLabel(), true, () -> openPlayerOption(R.id.action_video_zoom, false));
-        // (No screen-off/dimming row: the TV screensaver doesn't exist on mobile - power button +
-        // background playback cover that use case.)
-        // Add to playlist.
-        addMenuRow(content, sheet, R.drawable.ic_player_playlist_add, R.string.mobile_menu_playlist_add,
-                null, true, () -> openPlayerOption(R.id.action_playlist_add, false));
-        // Download (same target as the watch-page pill), with its state as the trailing value.
-        if (VideoDownloads.canDownload(getVideo()) || currentDownload() != null) {
-            addMenuRow(content, sheet, R.drawable.ic_watch_download, R.string.dialog_download,
-                    downloadStateLabel(), true, this::onDownloadTapped);
+        content.setPadding(dp(14), dp(4), dp(14), dp(16));
+
+        // Category: PICTURE
+        LinearLayout pictureCard = addPlayerMenuSection(content, "PICTURE");
+        addPlayerCardRow(pictureCard, sheet, R.drawable.ic_player_zoom,
+                R.string.mobile_menu_zoom, zoomLabel(), true, () -> openPlayerOption(R.id.action_video_zoom, false));
+        addPlayerCardRow(pictureCard, sheet, R.drawable.ic_player_brightness_high,
+                R.string.mobile_settings_ambient, stateLabel(AmbientGlow.isOn(this)), false, this::toggleAmbient);
+
+        // Category: SOUND & TEXT
+        LinearLayout soundCard = addPlayerMenuSection(content, "SOUND & TEXT");
+        if (transcriptTrack() != null) {
+            addPlayerCardRow(soundCard, sheet, R.drawable.ic_player_transcript,
+                    R.string.mobile_transcript, null, true, this::showTranscriptSheet);
         }
-        // Playback queue.
-        addMenuRow(content, sheet, R.drawable.ic_player_queue, R.string.mobile_menu_queue,
-                null, true, () -> openPlayerOption(R.id.action_playback_queue, false));
-        // Stats for nerds (debug overlay) toggle.
-        addMenuRow(content, sheet, R.drawable.ic_player_stats, R.string.mobile_menu_stats,
-                stateLabel(statsOn), false, () -> openPlayerOption(R.id.action_video_stats, false));
+        addPlayerCardRow(soundCard, sheet, R.drawable.ic_player_volume_up,
+                R.string.mobile_settings_player_volume, playerVolumeLabel(), true, this::showVolumeSheet);
+
+        // Category: PLAYBACK
+        LinearLayout playbackCard = addPlayerMenuSection(content, "PLAYBACK");
+        addPlayerCardRow(playbackCard, sheet, R.drawable.ic_player_repeat,
+                R.string.mobile_menu_repeat, null, true, () -> openPlayerOption(R.id.action_repeat, true));
+        addPlayerCardRow(playbackCard, sheet, R.drawable.ic_player_shuffle,
+                R.string.mobile_menu_shuffle, stateLabel(shuffleOn), false, this::toggleShuffleMode);
+        if (Helpers.isPictureInPictureSupported(this)) {
+            addPlayerCardRow(playbackCard, sheet, R.drawable.ic_player_pip,
+                    R.string.mobile_player_pip, null, false, this::enterPipFromMenu);
+        }
+        if (mShorts != null && mShorts.isActive()) {
+            addPlayerCardRow(playbackCard, sheet, R.drawable.ic_player_fullscreen,
+                    R.string.mobile_menu_watch_regular, null, false, this::openShortAsVideo);
+            addPlayerCardRow(playbackCard, sheet, R.drawable.ic_player_autoplay,
+                    R.string.mobile_shorts_autoscroll,
+                    stateLabel(!PlayerTweaksData.instance(this).isLoopShortsEnabled()),
+                    false, this::toggleShortsAutoscroll);
+        }
+
+        // Category: TOOLS
+        LinearLayout toolsCard = addPlayerMenuSection(content, "TOOLS");
+        addPlayerCardRow(toolsCard, sheet, R.drawable.ic_player_playlist_add,
+                R.string.mobile_menu_playlist_add, null, true, () -> openPlayerOption(R.id.action_playlist_add, false));
+        if (VideoDownloads.canDownload(getVideo()) || currentDownload() != null) {
+            addPlayerCardRow(toolsCard, sheet, R.drawable.ic_watch_download,
+                    R.string.dialog_download, downloadStateLabel(), true, this::onDownloadTapped);
+        }
+        addPlayerCardRow(toolsCard, sheet, R.drawable.ic_player_queue,
+                R.string.mobile_menu_queue, null, true, () -> openPlayerOption(R.id.action_playback_queue, false));
+        addPlayerCardRow(toolsCard, sheet, R.drawable.ic_player_stats,
+                R.string.mobile_menu_stats, stateLabel(statsOn), false, () -> openPlayerOption(R.id.action_video_stats, false));
 
         sheet.setContentView(sheetRoot(content));
         showPlayerSheet(sheet);
@@ -13732,7 +14210,7 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public void setPlayWhenReady(boolean play) {
         if (play) {
-            com.khepilabs.khepitube.mobile.ui.localplayer.MajaAudioSession.instance().pause();
+            com.khepilabs.khepitube.mobile.ui.localplayer.MajaAudioSession.stopLocalMediaIfPlaying();
         }
         mExoPlayerController.setPlayWhenReady(play);
     }

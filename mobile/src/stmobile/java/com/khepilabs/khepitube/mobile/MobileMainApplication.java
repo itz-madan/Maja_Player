@@ -144,7 +144,7 @@ public class MobileMainApplication extends MainApplication {
                 // Unknown: treat it as the main process.
             }
         }
-        return name != null && name.endsWith(":phoenix");
+        return name != null && (name.endsWith(":phoenix") || name.endsWith(":crash"));
     }
 
     @Override
@@ -228,6 +228,8 @@ public class MobileMainApplication extends MainApplication {
         // global exception handler and every other View->Activity mapping.
         super.onCreate();
         com.khepilabs.khepitube.mobile.ui.common.MajaCrashReporter.install(this);
+        com.khepilabs.khepitube.mobile.ui.localplayer.MajaAudioSession.setExternalVideoPauser(
+                com.khepilabs.khepitube.mobile.ui.playback.MiniPlayerBridge::pauseOnlinePlayer);
         com.khepilabs.khepitube.mobile.player.Media3PlayerController.applyHdrSetting(this); // MEETUBE(issue #35)
         // MEETUBE(glass): which screen a sheet in its own activity frosts.
         com.khepilabs.khepitube.mobile.ui.common.SheetGlass.track(this, com.khepilabs.khepitube.mobile.ui.dialog.MobileAppDialogActivity.class);

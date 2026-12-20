@@ -378,7 +378,7 @@ public class MobileChannelActivity extends MobileActivity
             return;
         }
         boolean on = com.khepilabs.khepitube.mobile.notify.NewUploadsWorker.isBellOn(this, id);
-        mBell.setImageResource(on ? R.drawable.ic_meetube_bell_on : R.drawable.ic_meetube_bell_off);
+        mBell.setImageResource(on ? R.drawable.ic_maja_bell_on : R.drawable.ic_maja_bell_off);
         mBell.setContentDescription(getString(on ? R.string.mobile_channel_bell_on : R.string.mobile_channel_bell_off));
         if (mBell.getVisibility() != View.VISIBLE) {
             mBell.setAlpha(0f);

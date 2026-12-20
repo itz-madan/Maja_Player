@@ -73,7 +73,7 @@
         android:layout_height="5dp"
         android:layout_gravity="top|center_horizontal"
         android:layout_marginTop="10dp"
-        android:background="@drawable/meetune_handle" />
+        android:background="@drawable/maja_music_handle" />
 
     <!-- The queue page's way back to the player, where the handle is on the others. -->
     <ImageView
@@ -152,7 +152,7 @@
                     android:textSize="15sp" />
 
                 <include
-                    layout="@layout/meetune_karaoke_chip"
+                    layout="@layout/maja_music_karaoke_chip"
                     android:theme="@style/ThemeOverlay.NewTube.PlayerChrome" />
 
             </LinearLayout>
@@ -172,7 +172,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_like"
                     android:padding="9dp"
-                    android:src="@drawable/ic_meetune_heart" />
+                    android:src="@drawable/ic_maja_music_heart" />
 
             </com.khepilabs.khepitube.mobile.ui.common.GlassView>
 
@@ -191,7 +191,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_more"
                     android:padding="9dp"
-                    android:src="@drawable/ic_meetune_more"
+                    android:src="@drawable/ic_maja_music_more"
                     android:tint="@android:color/white" />
 
             </com.khepilabs.khepitube.mobile.ui.common.GlassView>
@@ -228,7 +228,7 @@
             android:layout_weight="1"
             android:layout_marginHorizontal="12dp"
             android:layout_marginBottom="4dp"
-            android:layout="@layout/meetune_games_page" />
+            android:layout="@layout/maja_music_games_page" />
 
         <!-- Queue: the song small at the top as on Lyrics, then what plays now and next. -->
         <LinearLayout
@@ -255,7 +255,7 @@
                 android:layout_height="38dp"
                 android:layout_marginHorizontal="22dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/meetune_queue_search"
+                android:background="@drawable/maja_music_queue_search"
                 android:drawableStart="@drawable/ic_mobile_search"
                 android:drawablePadding="10dp"
                 android:drawableTint="#B3FFFFFF"
@@ -383,7 +383,7 @@
                     android:textSize="16sp" />
 
                 <include
-                    layout="@layout/meetune_karaoke_chip"
+                    layout="@layout/maja_music_karaoke_chip"
                     android:theme="@style/ThemeOverlay.NewTube.PlayerChrome" />
 
             </LinearLayout>
@@ -403,7 +403,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_like"
                     android:padding="9dp"
-                    android:src="@drawable/ic_meetune_heart" />
+                    android:src="@drawable/ic_maja_music_heart" />
 
             </com.khepilabs.khepitube.mobile.ui.common.GlassView>
 
@@ -422,7 +422,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_more"
                     android:padding="9dp"
-                    android:src="@drawable/ic_meetune_more" />
+                    android:src="@drawable/ic_maja_music_more" />
 
             </com.khepilabs.khepitube.mobile.ui.common.GlassView>
 
@@ -475,7 +475,7 @@
             android:layout_marginTop="24dp"
             android:paddingStart="0dp"
             android:paddingEnd="0dp"
-            android:progressDrawable="@drawable/meetune_seek"
+            android:progressDrawable="@drawable/maja_music_seek"
             android:splitTrack="false"
             android:thumb="@android:color/transparent" />
 
@@ -526,7 +526,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_back"
                     android:padding="16dp"
-                    android:src="@drawable/ic_meetune_rewind" />
+                    android:src="@drawable/ic_maja_music_rewind" />
 
             </FrameLayout>
 
@@ -544,7 +544,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_play"
                     android:padding="20dp"
-                    android:src="@drawable/ic_meetune_pause" />
+                    android:src="@drawable/ic_maja_music_pause" />
 
             </FrameLayout>
 
@@ -562,7 +562,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/meetune_queue"
                     android:padding="16dp"
-                    android:src="@drawable/ic_meetune_forward" />
+                    android:src="@drawable/ic_maja_music_forward" />
 
             </FrameLayout>
 
@@ -579,7 +579,7 @@
             android:contentDescription="@string/meetune_focus"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
-            android:src="@drawable/ic_meetune_focus"
+            android:src="@drawable/ic_maja_music_focus"
             />
 
         <LinearLayout
@@ -612,7 +612,7 @@
                     android:layout_height="28dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:progressDrawable="@drawable/meetune_seek"
+                    android:progressDrawable="@drawable/maja_music_seek"
                     android:splitTrack="false"
                     android:thumb="@android:color/transparent" />
 
@@ -778,7 +778,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/meetune_mode_autoplay"
                         android:padding="12dp"
-                        android:src="@drawable/ic_meetune_autoplay"
+                        android:src="@drawable/ic_maja_music_autoplay"
                         android:tint="#D9FFFFFF" />
 
                 </com.khepilabs.khepitube.mobile.ui.common.GlassView>

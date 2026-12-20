@@ -282,7 +282,7 @@ final class MajaMusicMiniPill {
     private void setIcon(boolean playing) {
         mPlay.setImageDrawable(new android.graphics.drawable.ScaleDrawable(
                 androidx.core.content.ContextCompat.getDrawable(mActivity,
-                        playing ? R.drawable.ic_meetune_pause : R.drawable.ic_meetune_play),
+                        playing ? R.drawable.ic_maja_music_pause : R.drawable.ic_maja_music_play),
                 android.view.Gravity.CENTER, 1f, 1f));
         mPlay.setImageLevel(10000);
         mPlay.setImageAlpha(255);

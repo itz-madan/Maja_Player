@@ -105,7 +105,7 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         } else if (holder instanceof TextHolder) {
             ((TextHolder) holder).text.setText(row.title);
         } else if (holder instanceof RowHolder) {
-            ((RowHolder) holder).bind(row, mListener);
+            ((RowHolder) holder).bind(row, mListener, position);
         } else if (row.kind == SettingsRow.KIND_CUSTOM && row.custom != null) {
             ViewGroup host = (ViewGroup) holder.itemView;
             host.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -175,14 +175,17 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             info = SettingsHint.attach(title);
         }
 
-        void bind(SettingsRow row, Listener listener) {
+        void bind(SettingsRow row, Listener listener, int position) {
             if (row.icon != 0) {
                 icon.setImageResource(row.icon);
-                // The coffee badge keeps its own colours; every other icon takes the row tint.
-                if (mIconTint == null) {
-                    mIconTint = icon.getImageTintList();
+                // The coffee badge keeps its own colours; every other icon alternates violet & mint-teal.
+                if (row.icon == R.drawable.ic_settings_coffee) {
+                    icon.setImageTintList(null);
+                } else {
+                    int tintColor = ContextCompat.getColor(itemView.getContext(),
+                            (position % 2 == 0) ? R.color.maja_violet : R.color.maja_mint);
+                    icon.setImageTintList(android.content.res.ColorStateList.valueOf(tintColor));
                 }
-                icon.setImageTintList(row.icon == R.drawable.ic_settings_coffee ? null : mIconTint);
                 icon.setVisibility(View.VISIBLE);
             } else {
                 icon.setVisibility(View.GONE);

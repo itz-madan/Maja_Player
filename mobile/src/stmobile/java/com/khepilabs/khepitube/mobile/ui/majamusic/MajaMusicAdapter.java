@@ -288,20 +288,20 @@ final class MajaMusicAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         View view;
         switch (type) {
             case TITLE:
-                view = inflater.inflate(R.layout.meetune_shelf_title, parent, false);
+                view = inflater.inflate(R.layout.maja_music_shelf_title, parent, false);
                 TextView title = view.findViewById(R.id.meetune_shelf_title);
                 ((TextView) view.findViewById(R.id.meetune_shelf_more)).setTextColor(title.getCurrentTextColor()); // white too
                 glow(title, 10);
                 glow(view.findViewById(R.id.meetune_shelf_more), 8);
                 break;
             case SONG:
-                view = inflater.inflate(R.layout.meetune_song_row, parent, false);
+                view = inflater.inflate(R.layout.maja_music_song_row, parent, false);
                 break;
             case TOP:
-                view = inflater.inflate(R.layout.meetune_top_result, parent, false);
+                view = inflater.inflate(R.layout.maja_music_top_result, parent, false);
                 break;
             case HEADER:
-                view = inflater.inflate(R.layout.meetune_page_header, parent, false);
+                view = inflater.inflate(R.layout.maja_music_page_header, parent, false);
                 fitHero(view.findViewById(R.id.meetune_hero), parent);
                 view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
                     if (r - l != or - ol) v.post(() -> fitHero(v.findViewById(R.id.meetune_hero), parent)); // turned
@@ -761,14 +761,14 @@ final class MajaMusicAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 int width = parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 46);
                 column.setLayoutParams(new RecyclerView.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
                 for (int i = 0; i < 4; i++) {
-                    View song = inflater.inflate(R.layout.meetune_song_row, column, false);
+                    View song = inflater.inflate(R.layout.maja_music_song_row, column, false);
                     song.setPadding(dp(parent.getContext(), 10), 0, 0, 0); // the pill (6dp in) wraps the cover
                     column.addView(song);
                 }
                 view = column;
             } else {
-                int layout = mRow.style == BIG || mRow.style == WIDE ? R.layout.meetune_card_big
-                        : mRow.style == MOODS ? R.layout.meetune_mood : R.layout.meetune_tile;
+                int layout = mRow.style == BIG || mRow.style == WIDE ? R.layout.maja_music_card_big
+                        : mRow.style == MOODS ? R.layout.maja_music_mood : R.layout.maja_music_tile;
                 view = inflater.inflate(layout, parent, false);
                 if (mRow.style == WIDE) { // the row's width at 16:9, the shape these cards come in
                     int width = parent.getResources().getDisplayMetrics().widthPixels - dp(parent.getContext(), 40);

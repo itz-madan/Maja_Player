@@ -50,7 +50,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-class YouTubeContentService implements ContentService {
+public class YouTubeContentService implements ContentService {
     private static final String TAG = YouTubeContentService.class.getSimpleName();
     // NEWTUBE(channel-tabs): concurrent fetches for a channel page's lazily-loaded tabs
     private static final int EMPTY_GROUP_PREFETCH_THREADS = 3;
@@ -308,12 +308,21 @@ class YouTubeContentService implements ContentService {
         return result;
     }
 
+    private static volatile boolean sForceTrendingHomeOnce;
+
+    public static void setForceTrendingHomeOnce(boolean force) {
+        sForceTrendingHomeOnce = force;
+    }
+
     @Override
     public Observable<List<MediaGroup>> getHomeObserve() {
         return RxHelper.create(emitter -> {
             checkSigned();
 
-            if (!YouTubeSignInService.instance().isSigned()) {
+            boolean forceTrending = sForceTrendingHomeOnce;
+            sForceTrendingHomeOnce = false;
+
+            if (forceTrending) {
                 List<MediaGroup> trending = getBrowseService2().getTrending();
                 if (trending != null && !trending.isEmpty()) {
                     emitGroups(emitter, trending);
@@ -322,6 +331,14 @@ class YouTubeContentService implements ContentService {
             }
 
             kotlin.Pair<List<MediaGroup>, String> home = getBrowseService2().getHome();
+            if ((home == null || home.getFirst() == null || home.getFirst().isEmpty())
+                    && !YouTubeSignInService.instance().isSigned()) {
+                List<MediaGroup> trending = getBrowseService2().getTrending();
+                if (trending != null && !trending.isEmpty()) {
+                    emitGroups(emitter, trending);
+                    return;
+                }
+            }
             startHomeShortsWalk(home);
             emitGroups(emitter, home);
         });

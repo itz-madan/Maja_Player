@@ -421,6 +421,13 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.NewTube" />
 
+        <activity
+            android:name="com.khepilabs.khepitube.mobile.ui.common.MajaCrashActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:process=":crash"
+            android:theme="@style/Theme.NewTube" />
+
     </application>
 
 </manifest>

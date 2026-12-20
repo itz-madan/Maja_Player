@@ -49,28 +49,7 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
     @Override
     public void getItemOffsets(@NonNull Rect out, @NonNull View view, @NonNull RecyclerView parent,
             @NonNull RecyclerView.State state) {
-        RecyclerView.Adapter<?> adapter = parent.getAdapter();
-        int position = parent.getChildAdapterPosition(view);
-        if (adapter == null || !carded(adapter, position)) {
-            view.setClipToOutline(false);
-            return;
-        }
-        boolean first = !carded(adapter, position - 1);
-        boolean last = !carded(adapter, position + 1);
-        out.set(mMargin, first ? mPad : 0, mMargin, last ? mPad : 0);
-        if (first || last) {
-            view.setOutlineProvider(new ViewOutlineProvider() {
-                @Override
-                public void getOutline(View v, Outline outline) {
-                    int r = Math.round(mRowCorner);
-                    // a rounded rect past the open edge rounds only the card's own corners
-                    outline.setRoundRect(0, first ? 0 : -r, v.getWidth(), v.getHeight() + (last ? 0 : r), mRowCorner);
-                }
-            });
-            view.setClipToOutline(true);
-        } else {
-            view.setClipToOutline(false);
-        }
+        out.set(0, 0, 0, 0);
     }
 
     @Override
@@ -79,29 +58,51 @@ final class SettingsCards extends RecyclerView.ItemDecoration {
         if (adapter == null) {
             return;
         }
-        if (mStyle != AccentCard.style(mContext)) { // picked in Customization while this page is open
-            mStyle = AccentCard.style(mContext);
-            mCard = new AccentCard(mContext);
-        }
-        int offScreen = parent.getHeight();
-        int top = Integer.MIN_VALUE;
-        for (int i = 0; i < parent.getChildCount(); i++) {
-            View child = parent.getChildAt(i);
-            int position = parent.getChildAdapterPosition(child);
-            if (!carded(adapter, position)) {
+        float d = mContext.getResources().getDisplayMetrics().density;
+        float radius = 22f * d;
+        android.graphics.Paint fillPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        fillPaint.setColor(androidx.core.content.ContextCompat.getColor(mContext, com.khepilabs.khepitube.tv.R.color.maja_panel));
+        android.graphics.Paint strokePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        strokePaint.setStyle(android.graphics.Paint.Style.STROKE);
+        strokePaint.setStrokeWidth(1f * d);
+        strokePaint.setColor(androidx.core.content.ContextCompat.getColor(mContext, com.khepilabs.khepitube.tv.R.color.maja_hairline));
+        android.graphics.Paint dividerPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        dividerPaint.setColor(androidx.core.content.ContextCompat.getColor(mContext, com.khepilabs.khepitube.tv.R.color.maja_hairline));
+        dividerPaint.setStrokeWidth(1f * d);
+
+        int count = parent.getChildCount();
+        int i = 0;
+        while (i < count) {
+            View first = parent.getChildAt(i);
+            int pos = parent.getChildAdapterPosition(first);
+            if (!carded(adapter, pos)) {
+                i++;
                 continue;
             }
-            int y = Math.round(child.getTranslationY());
-            if (top == Integer.MIN_VALUE) { // a card starts here, or above the screen
-                top = carded(adapter, position - 1) ? -offScreen : child.getTop() + y - mPad;
+            int j = i;
+            View last = first;
+            while (j + 1 < count) {
+                View next = parent.getChildAt(j + 1);
+                int nextPos = parent.getChildAdapterPosition(next);
+                if (!carded(adapter, nextPos)) {
+                    break;
+                }
+                last = next;
+                j++;
             }
-            if (!carded(adapter, position + 1) || i == parent.getChildCount() - 1) {
-                int bottom = carded(adapter, position + 1) ? parent.getHeight() + offScreen : child.getBottom() + y + mPad;
-                mBox.set(mMargin, top, parent.getWidth() - mMargin, bottom);
-                mCard.setBounds(mBox);
-                mCard.draw(canvas);
-                top = Integer.MIN_VALUE;
+            android.graphics.RectF box = new android.graphics.RectF(
+                    mMargin,
+                    first.getTop(),
+                    parent.getWidth() - mMargin,
+                    last.getBottom());
+            canvas.drawRoundRect(box, radius, radius, fillPaint);
+            canvas.drawRoundRect(box, radius, radius, strokePaint);
+            for (int k = i; k < j; k++) {
+                View row = parent.getChildAt(k);
+                float y = row.getBottom();
+                canvas.drawLine(mMargin + 16f * d, y, parent.getWidth() - mMargin - 16f * d, y, dividerPaint);
             }
+            i = j + 1;
         }
     }
 }

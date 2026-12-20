@@ -29,9 +29,11 @@
         android:paddingHorizontal="@dimen/mobile_watch_content_padding"
         android:ellipsize="end"
         android:fontFamily="?attr/appFontMedium"
+        android:lineSpacingMultiplier="1.15"
         android:maxLines="3"
         android:textColor="@color/mobile_color_on_surface"
-        android:textSize="18sp"
+        android:textSize="19sp"
+        android:textStyle="bold"
         tools:text="A great video title that may wrap across a couple of lines" />
 
     <!-- views + date + expand-description affordance -->
@@ -388,11 +390,12 @@
             android:fontFamily="?attr/appFontMedium"
             android:gravity="center"
             android:maxLines="1"
-            android:minHeight="48dp"
-            android:paddingHorizontal="16dp"
+            android:minHeight="40dp"
+            android:paddingHorizontal="18dp"
             android:text="@string/mobile_watch_subscribe"
-            android:textColor="@color/mobile_color_on_inverse_surface"
-            android:textSize="14sp" />
+            android:textColor="@color/maja_on_violet"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

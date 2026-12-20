@@ -130,7 +130,7 @@ final class MajaMusicSettings {
         header(R.string.mobile_settings_group_app);
         LinearLayout card = card();
         section(card, R.drawable.ic_settings_customize, CUSTOMIZE);
-        section(card, R.drawable.ic_meetune_history, HISTORY);
+        section(card, R.drawable.ic_maja_music_history, HISTORY);
         if (mActivity instanceof MajaMusicActivity) section(card, R.drawable.ic_settings_backup, LIBRARY);
         section(card, R.drawable.ic_nav_downloads_outline, DOWNLOADS);
 
@@ -194,7 +194,7 @@ final class MajaMusicSettings {
     /** Issue #305: History shared with YouTube Music (both ways) while signed in, or kept on the phone. */
     private void history() {
         LinearLayout card = card();
-        tip(card, R.drawable.ic_meetune_history, getString(R.string.meetune_history_sync),
+        tip(card, R.drawable.ic_maja_music_history, getString(R.string.meetune_history_sync),
                 getString(R.string.meetune_history_sync_summary), MajaMusic.historySync(mActivity), false,
                 v -> MajaMusic.setHistorySync(mActivity, !MajaMusic.historySync(mActivity)));
     }
@@ -204,10 +204,10 @@ final class MajaMusicSettings {
         if (!(mActivity instanceof MajaMusicActivity)) return;
         MajaMusicActivity screen = (MajaMusicActivity) mActivity;
         LinearLayout card = card();
-        tip(card, R.drawable.ic_meetune_share, getString(R.string.meetune_export),
+        tip(card, R.drawable.ic_maja_music_share, getString(R.string.meetune_export),
                 getString(R.string.meetune_export_summary), null, true, v -> screen.exportLibrary());
         card.addView(divider());
-        tip(card, R.drawable.ic_meetune_download, getString(R.string.meetune_import),
+        tip(card, R.drawable.ic_maja_music_download, getString(R.string.meetune_import),
                 getString(R.string.meetune_import_summary), null, true, v -> screen.importLibrary());
         note(R.string.meetune_library_note);
     }
@@ -274,7 +274,7 @@ final class MajaMusicSettings {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         line.addView(label, labelLp);
         ImageView info = new ImageView(mActivity);
-        info.setImageResource(R.drawable.ic_meetune_info);
+        info.setImageResource(R.drawable.ic_maja_music_info);
         info.setContentDescription(getString(R.string.meetune_hints));
         info.setPadding(dp(5), dp(5), dp(5), dp(5));
         info.setMinimumWidth(dp(26));

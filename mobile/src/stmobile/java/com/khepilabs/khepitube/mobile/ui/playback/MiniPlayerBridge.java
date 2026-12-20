@@ -75,6 +75,7 @@ public final class MiniPlayerBridge {
     private static CardFold sPendingFold;
 
     private static WeakReference<MobilePlaybackActivity> sActivity = new WeakReference<>(null);
+    private static WeakReference<MobilePlaybackActivity> sLastResumed = new WeakReference<>(null);
     private static WeakReference<MobilePlaybackActivity> sPendingNavigation = new WeakReference<>(null);
     private static WeakReference<MiniHost> sMiniHost = new WeakReference<>(null);
     private static long sPendingNavigationAtMs;
@@ -288,6 +289,25 @@ public final class MiniPlayerBridge {
     @Nullable
     public static ExoPlayer getPlayer() {
         return isActive() ? sActivity.get().getSharedPlayer() : null;
+    }
+
+    public static void trackLiveActivity(@Nullable MobilePlaybackActivity activity) {
+        sLastResumed = new WeakReference<>(activity);
+    }
+
+    /** Pauses any live online player (mini, fullscreen, or background audio) when local media starts playing. */
+    public static void pauseOnlinePlayer() {
+        MobilePlaybackActivity activity = sActivity.get();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            activity = sLastResumed.get();
+        }
+        if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+            ExoPlayer player = activity.getSharedPlayer();
+            if (player != null) {
+                player.setPlayWhenReady(false);
+                player.pause();
+            }
+        }
     }
 
     /**

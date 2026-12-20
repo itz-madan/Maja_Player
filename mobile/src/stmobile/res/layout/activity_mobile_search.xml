@@ -21,13 +21,13 @@
     android:id="@+id/mobile_search_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mobile_color_background"
+    android:background="@drawable/bg_maja_ambient_glow"
     android:orientation="vertical">
 
     <!-- MEETUBE(glass): the results scroll under the floating search pill, which frosts them. -->
     <com.khepilabs.khepitube.mobile.ui.common.GlassSource
         android:id="@+id/mobile_search_glass_source"
-        android:background="@color/mobile_color_background"
+        android:background="@drawable/bg_maja_ambient_glow"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -40,7 +40,7 @@
              in the source it samples). -->
         <com.khepilabs.khepitube.mobile.ui.common.GlassSource
             android:id="@+id/mobile_search_chips_source"
-            android:background="@color/mobile_color_background"
+            android:background="@drawable/bg_maja_ambient_glow"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -187,11 +187,12 @@
             android:id="@+id/mobile_search_glass"
             android:layout_width="0dp"
             android:layout_height="44dp"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginHorizontal="6dp"
             android:layout_weight="1"
-            app:glassCornerRadius="22dp"
-            app:glassOnGlass="true"
-            app:glassTint="@color/meetube_search_glass_tint">
+            android:background="@drawable/bg_maja_search_bar"
+            app:glassCornerRadius="16dp"
+            app:glassOnGlass="false"
+            app:glassTint="@color/maja_panel">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -210,13 +211,13 @@
                     android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
-                    android:paddingStart="18dp"
+                    android:paddingStart="16dp"
                     android:paddingEnd="4dp"
                     android:singleLine="true"
-                    android:textColor="@color/mobile_color_on_surface"
-                    android:textColorHint="@color/mobile_color_on_surface_secondary"
-                    android:textCursorDrawable="@drawable/meetube_search_cursor"
-                    android:textSize="18sp" />
+                    android:textColor="@color/maja_text"
+                    android:textColorHint="@color/maja_text_secondary"
+                    android:textCursorDrawable="@drawable/maja_search_cursor"
+                    android:textSize="16sp" />
 
                 <!-- Clear the query; visible only while the field has text. -->
                 <ImageButton

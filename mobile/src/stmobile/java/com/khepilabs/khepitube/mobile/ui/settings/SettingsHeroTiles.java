@@ -34,41 +34,29 @@ public final class SettingsHeroTiles {
         card.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
         int p = Math.round(14 * d);
         card.setPadding(p, Math.round(16 * d), p, Math.round(14 * d));
-        card.setMinimumHeight(Math.round(142 * d));
+        card.setMinimumHeight(Math.round(120 * d));
 
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                purple ? new int[]{0xFF331B5C, 0xFF1A1030, 0xFF0E0B1A} : new int[]{0xFF0E3937, 0xFF0A2122, 0xFF071114});
-        bg.setCornerRadius(20 * d);
-        bg.setStroke(Math.round(1.2f * d), purple ? 0x73A78BFA : 0x732DD4BF);
+                purple ? new int[]{0xFF392859, 0xFF201A30} : new int[]{0xFF164340, 0xFF102326});
+        bg.setCornerRadius(21 * d);
+        bg.setStroke(Math.round(1f * d), androidx.core.content.ContextCompat.getColor(ctx, R.color.maja_hairline));
         card.setBackground(bg);
 
         android.widget.FrameLayout iconStage = new android.widget.FrameLayout(ctx);
-        int stageSize = Math.round(74 * d);
+        int stageSize = Math.round(52 * d);
 
-        // Soft radial halo behind the icon
-        View halo = new View(ctx);
-        GradientDrawable haloBg = new GradientDrawable();
-        haloBg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        haloBg.setGradientRadius(38 * d);
-        haloBg.setColors(purple ? new int[]{0x88A78BFA, 0x227C3AED, 0x00000000}
-                : new int[]{0x885EEAD4, 0x2214B8A6, 0x00000000});
-        halo.setBackground(haloBg);
-        iconStage.addView(halo, new android.widget.FrameLayout.LayoutParams(stageSize, stageSize));
-
-        // Glowing glass disc + elevated icon
+        // Clean tinted disc + icon (matching MAJA Settings & Library cards)
         ImageView iv = new ImageView(ctx);
-        int iconBox = Math.round(54 * d);
-        GradientDrawable badge = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                purple ? new int[]{0x66C4B5FD, 0x337C3AED} : new int[]{0x6699F6E4, 0x3314B8A6});
+        int iconBox = Math.round(48 * d);
+        GradientDrawable badge = new GradientDrawable();
         badge.setShape(GradientDrawable.OVAL);
-        badge.setStroke(Math.round(1.2f * d), purple ? 0xB3E9D5FF : 0xB399F6E4);
+        badge.setColor(purple ? 0x26C5ACFF : 0x2679E7CE);
         iv.setBackground(badge);
-        int iconPad = Math.round(13 * d);
+        int iconPad = Math.round(12 * d);
         iv.setPadding(iconPad, iconPad, iconPad, iconPad);
         iv.setImageResource(iconRes);
-        iv.setImageTintList(ColorStateList.valueOf(purple ? 0xFFF3E8FF : 0xFFCCFBF1));
+        iv.setImageTintList(ColorStateList.valueOf(purple ? 0xFFC5ACFF : 0xFF79E7CE));
         android.widget.FrameLayout.LayoutParams ivLp = new android.widget.FrameLayout.LayoutParams(iconBox, iconBox);
         ivLp.gravity = Gravity.CENTER;
         iconStage.addView(iv, ivLp);

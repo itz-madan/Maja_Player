@@ -16,13 +16,16 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="?attr/meetubeRowCorner"
-    app:cardElevation="0dp">
+    app:cardBackgroundColor="@color/maja_panel"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/maja_hairline"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:padding="7dp">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/video_thumbnail_frame"

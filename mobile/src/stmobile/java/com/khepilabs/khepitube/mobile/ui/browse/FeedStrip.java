@@ -319,16 +319,20 @@ final class FeedStrip extends RecyclerView.Adapter<FeedStrip.Holder> {
                                 && com.khepilabs.khepitube.mobile.ui.common.LiveRingView.isLive(
                                         ((com.khepilabs.khepitube.common.app.models.data.Video) item.data).channelId), 0);
             } else {
-                // The picked chip is a solid light pill on the glass row, the rest are glass.
+                // MAJA-Soft chip pill: active #C5ACFF with #17122C text; inactive #2A2A40 with #F9F8FF text.
+                GradientDrawable bg = new GradientDrawable();
+                bg.setCornerRadius(dp(context, 20));
                 if (selected) {
-                    GradientDrawable bg = new GradientDrawable();
-                    bg.setCornerRadius(dp(context, 18));
-                    bg.setColor(GlassDrawable.pickedPill(context));
-                    label.setBackground(bg);
+                    bg.setColor(ContextCompat.getColor(context, R.color.maja_violet));
+                    label.setTextColor(ContextCompat.getColor(context, R.color.maja_on_violet));
+                    label.setTypeface(null, android.graphics.Typeface.BOLD);
                 } else {
-                    label.setBackground((android.graphics.drawable.Drawable) label.getTag(R.id.mobile_feed_strip));
+                    bg.setColor(ContextCompat.getColor(context, R.color.maja_chip));
+                    bg.setStroke(dp(context, 1), ContextCompat.getColor(context, R.color.maja_hairline));
+                    label.setTextColor(ContextCompat.getColor(context, R.color.maja_text));
+                    label.setTypeface(null, android.graphics.Typeface.NORMAL);
                 }
-                label.setTextColor(selected ? GlassDrawable.pickedInk(context) : GlassDrawable.pageInk(context));
+                label.setBackground(bg);
             }
             holder.itemView.setOnClickListener(v -> {
                 // MEETUBE(issue #87): a picked avatar can widen the feed to All.

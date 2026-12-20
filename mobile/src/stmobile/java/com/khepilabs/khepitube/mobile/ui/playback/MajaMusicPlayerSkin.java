@@ -167,7 +167,7 @@ public final class MajaMusicPlayerSkin {
     MajaMusicPlayerSkin(ViewGroup parent, Controls controls) {
         mControls = controls;
         Context context = parent.getContext();
-        mRoot = LayoutInflater.from(context).inflate(R.layout.meetune_player, parent, false);
+        mRoot = LayoutInflater.from(context).inflate(R.layout.maja_music_player, parent, false);
         parent.addView(mRoot);
         mRoot.setElevation(100f); // over the watch page and its controls
         mBg = mRoot.findViewById(R.id.meetune_player_bg);
@@ -1508,7 +1508,7 @@ public final class MajaMusicPlayerSkin {
         }
         int pad = mLyricsButton.getPaddingLeft(); // setBackground swaps in the drawable's padding: keep the icon's 12dp
         mLyricsButton.setBackground(lyrics && !subpage
-                ? androidx.core.content.ContextCompat.getDrawable(mRoot.getContext(), R.drawable.meetune_lyrics_on)
+                ? androidx.core.content.ContextCompat.getDrawable(mRoot.getContext(), R.drawable.maja_music_lyrics_on)
                 : mLyricsButtonBg);
         mLyricsButton.setPadding(pad, pad, pad, pad);
         if (subpage || wasSubpage || from == NORMAL) {
@@ -1534,7 +1534,7 @@ public final class MajaMusicPlayerSkin {
         }
         mLineRow.setVisibility(lineRowVisibility(mode));
         boolean full = mode == FULL;
-        mHeadMore.setImageResource(full ? R.drawable.ic_watch_share : R.drawable.ic_meetune_more);
+        mHeadMore.setImageResource(full ? R.drawable.ic_watch_share : R.drawable.ic_maja_music_more);
         mHeadMore.setContentDescription(mRoot.getContext().getString(full ? R.string.meetune_share : R.string.meetune_more));
         mControlsColumn.animate().cancel();
         mControlsColumn.setClickable(lyrics); // the lines run under it now: a tap between buttons is not a tap on them
@@ -1761,7 +1761,7 @@ public final class MajaMusicPlayerSkin {
                         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
                         header.setPadding(Math.round(22 * density), Math.round(18 * density), Math.round(22 * density), Math.round(8 * density));
                         ImageView icon = new ImageView(context);
-                        icon.setImageResource(R.drawable.ic_meetune_autoplay);
+                        icon.setImageResource(R.drawable.ic_maja_music_autoplay);
                         header.addView(icon, new LinearLayout.LayoutParams(Math.round(26 * density), Math.round(26 * density)));
                         LinearLayout names = new LinearLayout(context);
                         names.setOrientation(LinearLayout.VERTICAL);
@@ -1780,7 +1780,7 @@ public final class MajaMusicPlayerSkin {
                         header.addView(names);
                         view = header;
                     } else {
-                        view = LayoutInflater.from(context).inflate(R.layout.meetune_queue_row, parent, false);
+                        view = LayoutInflater.from(context).inflate(R.layout.maja_music_queue_row, parent, false);
                     }
                     if (view.getLayoutParams() == null) {
                         view.setLayoutParams(new androidx.recyclerview.widget.RecyclerView.LayoutParams(
@@ -1974,13 +1974,13 @@ public final class MajaMusicPlayerSkin {
 
     /** MajaMusic(play mode): the button's icon for {@code mode}; stopping after the song dims Autoplay's. */
     private static void showPlayMode(android.widget.ImageView button, int mode) {
-        int icon = R.drawable.ic_meetune_autoplay;
+        int icon = R.drawable.ic_maja_music_autoplay;
         int label = R.string.meetune_mode_autoplay;
         if (mode == com.khepilabs.khepitube.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
-            icon = R.drawable.ic_meetune_shuffle;
+            icon = R.drawable.ic_maja_music_shuffle;
             label = R.string.meetune_mode_shuffle;
         } else if (mode == com.khepilabs.khepitube.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_ONE) {
-            icon = R.drawable.ic_meetune_repeat_one;
+            icon = R.drawable.ic_maja_music_repeat_one;
             label = R.string.meetune_mode_repeat_one;
         } else if (mode == com.khepilabs.khepitube.common.app.models.playback.manager.PlayerConstants.PLAYBACK_MODE_PAUSE) {
             label = R.string.meetune_mode_off;
@@ -2284,13 +2284,13 @@ public final class MajaMusicPlayerSkin {
             showTimes(position, duration);
         }
         boolean playing = mControls.playing();
-        mPlay.setImageResource(playing ? R.drawable.ic_meetune_pause : R.drawable.ic_meetune_play);
+        mPlay.setImageResource(playing ? R.drawable.ic_maja_music_pause : R.drawable.ic_maja_music_play);
         if (mWasPlaying != null && mWasPlaying != playing) popTitle(playing);
         mWasPlaying = playing;
         if (mCanvasPlayer != null && mCanvasPlayer.getPlayWhenReady() != playing) {
             mCanvasPlayer.setPlayWhenReady(playing); // the moving cover rests while the song does
         }
-        int star = liked() ? R.drawable.ic_meetune_heart_filled : R.drawable.ic_meetune_heart;
+        int star = liked() ? R.drawable.ic_maja_music_heart_filled : R.drawable.ic_maja_music_heart;
         mLike.setImageResource(star);
         mHeadLike.setImageResource(star);
         followLyrics(position);
@@ -2702,8 +2702,8 @@ public final class MajaMusicPlayerSkin {
                 float t = Math.max(0f, Math.min(1f, (mDash - (leading ? 0f : STAGGER)) / (1f - STAGGER)));
                 boolean right = leading == next; // Next leads with the right arrow, Previous with the left
                 android.graphics.drawable.Drawable arrow = getContext().getDrawable(next
-                        ? (right ? R.drawable.ic_meetune_forward_b : R.drawable.ic_meetune_forward_a)
-                        : (right ? R.drawable.ic_meetune_rewind_b : R.drawable.ic_meetune_rewind_a));
+                        ? (right ? R.drawable.ic_maja_music_forward_b : R.drawable.ic_maja_music_forward_a)
+                        : (right ? R.drawable.ic_maja_music_rewind_b : R.drawable.ic_maja_music_rewind_a));
                 drawAt(canvas, arrow, mDashDir * shift * (float) Math.sin(Math.PI * t), 1f);
             }
         }

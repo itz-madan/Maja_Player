@@ -71,7 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="70dp"
             android:layout_gravity="bottom"
-            android:background="@drawable/meetune_mood_scrim" />
+            android:background="@drawable/maja_music_mood_scrim" />
 
         <TextView
             android:id="@+id/meetune_title"

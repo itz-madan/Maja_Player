@@ -23,7 +23,7 @@
         android:layout_width="match_parent"
         android:layout_height="170dp"
         android:layout_gravity="bottom"
-        android:background="@drawable/meetune_card_scrim" />
+        android:background="@drawable/maja_music_card_scrim" />
 
     <LinearLayout
         android:layout_width="match_parent"

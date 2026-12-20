@@ -31,17 +31,17 @@ import com.khepilabs.khepitube.tv.R;
  * Drawn here, not with the switch's drawables (SwitchCompat doubles a pill knob's track).
  */
 public class GlassSwitch extends SwitchMaterial {
-    private static final float TRACK_W = 64f;
+    private static final float TRACK_W = 48f;
     private static final float TRACK_H = 28f;
-    /** The lens at full size; the knob at rest is this at REST_SCALE. */
-    static final float LENS_W = 58f;
-    static final float LENS_H = 38f;
-    static final float REST_SCALE = 0.655f;
+    /** The lens at full size; kept for package references. */
+    static final float LENS_W = 22f;
+    static final float LENS_H = 22f;
+    static final float REST_SCALE = 1.0f;
     /** The knob's centre sits this far in from the track's end when off; it travels TRAVEL. */
-    private static final float CENTRE_INSET = 21f;
-    private static final float TRAVEL = 22f;
-    /** Room each side for the lens and its shadow, which reach past the track. */
-    private static final float SIDE_ROOM = 22f;
+    private static final float CENTRE_INSET = 14f;
+    private static final float TRAVEL = 20f;
+    /** Room each side for subtle press expansion and shadow. */
+    private static final float SIDE_ROOM = 4f;
     /** The jelly: at most 14% stretch, saturating around 5 track-lengths a second. */
     static final float JELLY_MAX = 0.14f;
     static final float JELLY_SPEED = 5f;
@@ -95,7 +95,7 @@ public class GlassSwitch extends SwitchMaterial {
         mDp = getResources().getDisplayMetrics().density;
         mSimple = NavLens.lowEnd(context);
         mSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-        mOn = ContextCompat.getColor(context, R.color.meetube_accent);
+        mOn = ContextCompat.getColor(context, R.color.maja_mint);
         mOff = ContextCompat.getColor(context, R.color.meetube_switch_off);
         setThumbDrawable(new ColorDrawable(Color.TRANSPARENT));
         setTrackDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -140,7 +140,7 @@ public class GlassSwitch extends SwitchMaterial {
     @Override
     public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         setMeasuredDimension(Math.round((TRACK_W + 2 * SIDE_ROOM) * mDp) + getPaddingLeft() + getPaddingRight(),
-                Math.round(52 * mDp) + getPaddingTop() + getPaddingBottom());
+                Math.round(36 * mDp) + getPaddingTop() + getPaddingBottom());
     }
 
     /**
@@ -294,59 +294,39 @@ public class GlassSwitch extends SwitchMaterial {
         float color = Math.max(0f, Math.min(1f, mColor.getValue()));
         int track = blend(mOff, mOn, color);
 
-        // The knob: 58x38 at a scale that grows from rest to full with the lift (it may overshoot, the
-        // wobble), stretched wider and flatter by the jelly.
-        float lift = mSimple ? 0f : mLift.getValue();
-        float glass = Math.max(0f, Math.min(1f, lift));
-        float stretch = mSimple ? 0f : mStretch.getValue();
-        float s = REST_SCALE + (1f - REST_SCALE) * lift;
-        float kw = LENS_W * mDp * s * (1f + stretch);
-        float kh = LENS_H * mDp * s * (1f - stretch * 0.5f);
-        float cx = left + (CENTRE_INSET + TRAVEL * mPosition.getValue()) * mDp;
-        float cy = top + h / 2f;
-
-        if (mSimple) {
-            mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(track);
-            mRect.set(left, top, left + w, top + h);
-            canvas.drawRoundRect(mRect, h / 2f, h / 2f, mPaint);
-            mPaint.setColor(Color.WHITE);
-            mRect.set(cx - kw / 2f, cy - kh / 2f, cx + kw / 2f, cy + kh / 2f);
-            canvas.drawRoundRect(mRect, kh / 2f, kh / 2f, mPaint);
-            return;
-        }
-
+        // Track capsule
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(track);
         mRect.set(left, top, left + w, top + h);
         canvas.drawRoundRect(mRect, h / 2f, h / 2f, mPaint);
 
-        mRect.set(cx - kw / 2f, cy - kh / 2f, cx + kw / 2f, cy + kh / 2f);
-        float r = kh / 2f;
-
-        // Soft shadow under the knob, deeper as it lifts.
-        mShadow.setStyle(Paint.Style.FILL);
-        mShadow.setColor(Color.TRANSPARENT);
-        mShadow.setShadowLayer((3 + 5 * glass) * mDp, 0, (1 + 2 * glass) * mDp,
-                Color.argb(Math.round(255 * (0.14f + 0.08f * glass)), 0, 0, 0));
-        canvas.drawRoundRect(mRect, r, r, mShadow);
-
-        // White at rest; clear glass with a faint milky fill as it lifts.
-        mPaint.setStyle(Paint.Style.FILL);
-        mPaint.setColor(Color.argb(Math.round(255 - 215 * glass), 255, 255, 255));
-        canvas.drawRoundRect(mRect, r, r, mPaint);
-        if (glass > 0f) {
+        // Subtle rim when off for crisp contrast on #17171F panels
+        if (color < 1f) {
             mPaint.setStyle(Paint.Style.STROKE);
-            mPaint.setStrokeWidth(0.9f * mDp);
-            mPaint.setColor(Color.argb(Math.round(235 * glass), 255, 255, 255));
-            canvas.drawRoundRect(mRect, r, r, mPaint);
-            // a glint along the top edge, the glass catching light
-            mPaint.setStrokeWidth(1.6f * mDp);
-            mPaint.setColor(Color.argb(Math.round(110 * glass), 255, 255, 255));
-            mRect.inset(3 * mDp, 3 * mDp);
-            canvas.drawArc(mRect, 200, 80, false, mPaint);
+            mPaint.setStrokeWidth(1f * mDp);
+            mPaint.setColor(Color.argb(Math.round(36 * (1f - color)), 255, 255, 255));
+            mRect.inset(0.5f * mDp, 0.5f * mDp);
+            canvas.drawRoundRect(mRect, h / 2f, h / 2f, mPaint);
             mPaint.setStyle(Paint.Style.FILL);
         }
+
+        // Circular thumb: crisp #FAF9FF off -> #11332B dark teal on, subtle press scale
+        float lift = mSimple ? 0f : Math.max(0f, Math.min(1f, mLift.getValue()));
+        float knobDiameter = (21f + 2f * lift) * mDp;
+        float cx = left + (CENTRE_INSET + TRAVEL * mPosition.getValue()) * mDp;
+        float cy = top + h / 2f;
+        int thumbColor = blend(0xFFFAF9FF, 0xFF11332B, color);
+
+        if (!mSimple) {
+            mShadow.setStyle(Paint.Style.FILL);
+            mShadow.setColor(Color.TRANSPARENT);
+            mShadow.setShadowLayer(2.5f * mDp, 0, 1f * mDp, Color.argb(56, 0, 0, 0));
+            canvas.drawCircle(cx, cy, knobDiameter / 2f, mShadow);
+        }
+
+        mPaint.setStyle(Paint.Style.FILL);
+        mPaint.setColor(thumbColor);
+        canvas.drawCircle(cx, cy, knobDiameter / 2f, mPaint);
     }
 
     private static int blend(int from, int to, float t) {

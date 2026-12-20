@@ -5,7 +5,7 @@
     android:layout_width="16dp"
     android:layout_height="16dp"
     android:layout_marginEnd="6dp"
-    android:background="@drawable/meetune_explicit"
+    android:background="@drawable/maja_music_explicit"
     android:contentDescription="@string/meetune_explicit"
     android:gravity="center"
     android:includeFontPadding="false"

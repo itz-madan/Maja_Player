@@ -113,17 +113,17 @@
                     android:layout_gravity="bottom"
                     android:background="@drawable/mobile_player_bottom_scrim" />
 
-                <!-- Top bar: back + title -->
+                <!-- Top bar: back + audio pill -->
                 <ImageButton
                     android:id="@+id/mobile_player_back"
-                    android:layout_width="@dimen/mobile_player_icon_button"
-                    android:layout_height="@dimen/mobile_player_icon_button"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:layout_gravity="top|start"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginStart="10dp"
                     android:layout_marginTop="10dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_maja_stage_btn"
                     android:contentDescription="@string/mobile_player_minimize"
-                    android:padding="12dp"
+                    android:padding="9dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_player_minimize"
                     android:tint="@color/mobile_player_on_video" />
@@ -132,14 +132,14 @@
                      the thumbnail stays), and Home keeps the audio going instead of a PiP window. -->
                 <com.khepilabs.khepitube.mobile.ui.playback.PlayerButton
                     android:id="@+id/mobile_player_audio"
-                    android:layout_width="@dimen/mobile_player_icon_button"
-                    android:layout_height="@dimen/mobile_player_icon_button"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:layout_gravity="top|start"
-                    android:layout_marginStart="52dp"
+                    android:layout_marginStart="54dp"
                     android:layout_marginTop="10dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_maja_stage_btn"
                     android:contentDescription="@string/mobile_player_audio_only"
-                    android:padding="12dp"
+                    android:padding="9dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_player_headphones"
                     android:tint="@color/mobile_player_audio_tint" />
@@ -214,35 +214,60 @@
 
                     <!-- Cast picker (casting wave): lists DIAL-discovered TVs + paired screens.
                          Route B only for now; see com.khepilabs.khepitube.mobile.casting. -->
-                    <com.khepilabs.khepitube.mobile.ui.playback.PlayerButton
+                    <LinearLayout
                         android:id="@+id/mobile_player_sleep_timer"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="@drawable/bg_maja_player_pill"
+                        android:clickable="true"
                         android:contentDescription="Sleep timer"
-                        android:padding="12dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_player_sleep_timer"
-                        android:tint="@color/mobile_player_on_video" />
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_player_sleep_timer"
+                            android:tint="@color/mobile_player_on_video" />
+
+                        <TextView
+                            android:id="@+id/mobile_player_sleep_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:textColor="@color/mobile_player_on_video"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:text="29:45"
+                            tools:visibility="visible" />
+
+                    </LinearLayout>
 
                     <com.khepilabs.khepitube.mobile.ui.playback.PlayerButton
                         android:id="@+id/mobile_player_cast"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_cast_button"
-                        android:padding="12dp"
+                        android:padding="9dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_mobile_cast"
                         android:tint="@color/mobile_player_on_video" />
 
                     <com.khepilabs.khepitube.mobile.ui.playback.PlayerButton
                         android:id="@+id/mobile_player_subtitles"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_subtitles"
-                        android:padding="12dp"
+                        android:padding="9dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_player_cc_off" />
 
@@ -252,11 +277,12 @@
                          onButtonLongClicked. -->
                     <ImageButton
                         android:id="@+id/mobile_player_more"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_settings"
-                        android:padding="12dp"
+                        android:padding="9dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_mobile_settings"
                         android:tint="@color/mobile_player_on_video" />
@@ -276,32 +302,35 @@
 
                     <com.khepilabs.khepitube.mobile.ui.playback.PlayerButton
                         android:id="@+id/mobile_player_previous"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:layout_marginEnd="20dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_previous"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_player_previous" />
 
-                    <!-- Large center play / pause / replay -->
+                    <!-- MAJA-Player.html .stage .big: 49dp bright white play/pause circle with dark #11121B icon -->
                     <ImageButton
                         android:id="@+id/mobile_player_play_pause"
-                        android:layout_width="@dimen/mobile_player_center_button"
-                        android:layout_height="@dimen/mobile_player_center_button"
+                        android:layout_width="49dp"
+                        android:layout_height="49dp"
+                        android:background="@drawable/bg_maja_stage_play"
                         android:contentDescription="@string/mobile_player_pause"
+                        android:padding="12dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/ic_player_pause" />
+                        android:src="@drawable/ic_player_pause"
+                        android:tint="#11121B" />
 
                     <com.khepilabs.khepitube.mobile.ui.playback.PlayerButton
                         android:id="@+id/mobile_player_next"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:layout_marginStart="20dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="18dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_next"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_player_next" />
 
@@ -328,10 +357,11 @@
                         android:id="@+id/mobile_player_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="9dp"
-                        android:paddingVertical="4dp">
+                        android:paddingVertical="5dp">
 
                     <TextView
                         android:id="@+id/mobile_player_position"
@@ -411,11 +441,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_speed"
                         android:fontFeatureSettings="tnum"
                         android:gravity="center"
-                        android:paddingHorizontal="9dp"
-                        android:paddingVertical="4dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
                         android:shadowColor="#80000000"
                         android:shadowRadius="3"
                         android:textColor="@android:color/white"
@@ -428,10 +459,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_quality"
                         android:gravity="center"
-                        android:paddingHorizontal="9dp"
-                        android:paddingVertical="4dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp"
                         android:shadowColor="#80000000"
                         android:shadowRadius="3"
                         android:textColor="@android:color/white"
@@ -443,22 +475,24 @@
                          back (chevron up) the row of actions under the seek bar. -->
                     <ImageButton
                         android:id="@+id/mobile_player_actions_toggle"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_hide_actions"
-                        android:padding="10dp"
+                        android:padding="8dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_chips_expand"
                         android:visibility="gone" />
 
                     <ImageButton
                         android:id="@+id/mobile_player_fullscreen"
-                        android:layout_width="@dimen/mobile_player_icon_button"
-                        android:layout_height="@dimen/mobile_player_icon_button"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_maja_stage_btn"
                         android:contentDescription="@string/mobile_player_fullscreen"
-                        android:padding="12dp"
+                        android:padding="8dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_player_fullscreen" />
 

@@ -32,7 +32,8 @@
             android:letterSpacing="-0.01"
             android:maxLines="2"
             android:textColor="@color/mobile_color_on_surface"
-            android:textSize="17sp"
+            android:textSize="19sp"
+            android:lineSpacingMultiplier="1.12"
             tools:text="A great video title that may wrap across a couple of lines" />
 
         <LinearLayout
@@ -118,16 +119,16 @@
 
             <ImageView
                 android:id="@+id/mobile_watch_avatar"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="39dp"
+                android:layout_height="39dp"
                 android:layout_gravity="center_vertical|start"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_watch_channel_placeholder" />
 
             <com.khepilabs.khepitube.mobile.ui.common.LiveRingView
                 android:id="@+id/mobile_watch_avatar_live"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="39dp"
+                android:layout_height="39dp"
                 android:layout_gravity="center_vertical|start"
                 android:visibility="gone" />
 

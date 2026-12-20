@@ -48,7 +48,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <include layout="@layout/meetune_explicit" />
+                <include layout="@layout/maja_music_explicit" />
 
                 <TextView
                     android:id="@+id/meetune_title"
@@ -105,7 +105,7 @@
             android:textColor="@color/mobile_color_on_surface"
             android:textSize="16sp"
             app:cornerRadius="26dp"
-            app:icon="@drawable/ic_meetune_play"
+            app:icon="@drawable/ic_maja_music_play"
             app:iconTint="@color/mobile_color_on_surface"
             app:strokeColor="@color/mobile_color_on_surface_secondary" />
 

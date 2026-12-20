@@ -322,9 +322,9 @@
         android:minHeight="3dp"
         android:paddingStart="0dp"
         android:paddingEnd="0dp"
-        android:progressDrawable="@drawable/meetube_shorts_seek"
+        android:progressDrawable="@drawable/maja_shorts_seek"
         android:splitTrack="false"
-        android:thumb="@drawable/meetube_shorts_seek_thumb"
+        android:thumb="@drawable/maja_shorts_seek_thumb"
         android:thumbOffset="0dp" />
 
 </FrameLayout>

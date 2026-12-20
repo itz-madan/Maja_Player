@@ -207,7 +207,7 @@ public final class MajaSongPill {
             }
             boolean playing = mPlayer.getPlayWhenReady();
             if (mShownPlaying == null || mShownPlaying != playing) {
-                mPlay.setImageResource(playing ? R.drawable.ic_meetune_pause : R.drawable.ic_meetune_play);
+                mPlay.setImageResource(playing ? R.drawable.ic_maja_music_pause : R.drawable.ic_maja_music_play);
                 mShownPlaying = playing;
             }
             mPill.setContentDescription(video.title);

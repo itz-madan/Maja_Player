@@ -83,7 +83,7 @@
             android:contentDescription="@string/meetune_games_pause"
             android:padding="12dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_meetune_pause"
+            android:src="@drawable/ic_maja_music_pause"
             android:tint="?attr/colorOnSurface"
             android:visibility="gone" />
     </LinearLayout>

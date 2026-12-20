@@ -563,6 +563,18 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             }
         }
 
+        private static boolean isContextAlive(@Nullable Context context) {
+            Context c = context;
+            while (c instanceof android.content.ContextWrapper) {
+                if (c instanceof android.app.Activity) {
+                    android.app.Activity activity = (android.app.Activity) c;
+                    return !activity.isFinishing() && !activity.isDestroyed();
+                }
+                c = ((android.content.ContextWrapper) c).getBaseContext();
+            }
+            return c != null;
+        }
+
         private void loadAvatar(Context context, Video video, ImageView view, @Nullable String channelId, String name) {
             android.graphics.drawable.Drawable letter = com.khepilabs.khepitube.mobile.ui.common.ChannelAvatars.placeholder(name);
             String url = com.khepilabs.khepitube.mobile.ui.common.ChannelAvatars.get(context, channelId, name);
@@ -571,12 +583,13 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
                 view.setImageDrawable(letter);
                 com.khepilabs.khepitube.mobile.ui.common.ChannelAvatars.fetch(context, channelId, name,
                         () -> mVideo == video, found -> {
-                    if (mVideo == video && view.getVisibility() == View.VISIBLE) {
-                        Glide.with(itemView.getContext()).load(found).circleCrop().placeholder(letter)
+                    Context ctx = itemView.getContext();
+                    if (mVideo == video && view.getVisibility() == View.VISIBLE && isContextAlive(ctx)) {
+                        Glide.with(ctx).load(found).circleCrop().placeholder(letter)
                                 .transition(com.khepilabs.khepitube.mobile.ui.common.ChannelAvatars.FADE).into(view);
                     }
                 }, false);
-            } else {
+            } else if (isContextAlive(context)) {
                 Glide.with(context).load(url).circleCrop().placeholder(letter).error(letter)
                         .transition(com.khepilabs.khepitube.mobile.ui.common.ChannelAvatars.FADE).into(view);
             }
@@ -662,8 +675,9 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             if (android.text.TextUtils.isEmpty(video.getTitle())) {
                 // MEETUBE(issue #41): a bare video id from the feed - its title and channel are asked for.
                 com.khepilabs.khepitube.mobile.ui.common.MissingTitles.fill(video, () -> {
-                    if (mVideo == video) {
-                        bindAvatar(itemView.getContext(), video);
+                    Context ctx = itemView.getContext();
+                    if (mVideo == video && isContextAlive(ctx)) {
+                        bindAvatar(ctx, video);
                         bindPartial(video);
                     }
                 });

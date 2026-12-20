@@ -42,10 +42,7 @@ public class GlowEditText extends AppCompatEditText {
     }
 
     public static boolean enabled(Context context) {
-        if (sOn < 0) {
-            sOn = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true) ? 1 : 0;
-        }
-        return sOn == 1;
+        return false;
     }
 
     public static void setEnabled(Context context, boolean on) {

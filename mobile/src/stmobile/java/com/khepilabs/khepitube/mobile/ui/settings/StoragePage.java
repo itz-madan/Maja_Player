@@ -288,7 +288,7 @@ final class StoragePage {
         GlowBar(Context context, float fraction) {
             super(context);
             mDp = context.getResources().getDisplayMetrics().density;
-            mAccent = ContextCompat.getColor(context, R.color.meetube_accent);
+            mAccent = ContextCompat.getColor(context, R.color.maja_accent);
             mRail = ContextCompat.getColor(context, R.color.meetube_switch_off);
             mGlow = !NavLens.lowEnd(context);
             mTarget = Math.max(0f, Math.min(1f, fraction));

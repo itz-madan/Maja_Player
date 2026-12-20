@@ -85,15 +85,15 @@ public final class MajaMusicSongMenu {
         LinearLayout top = new LinearLayout(a);
         top.setPadding(MajaMusicAdapter.dp(a, 8), MajaMusicAdapter.dp(a, 6), MajaMusicAdapter.dp(a, 8), MajaMusicAdapter.dp(a, 2));
         content.addView(top);
-        button(top, R.drawable.ic_meetune_heart, R.string.meetune_like, () -> {
+        button(top, R.drawable.ic_maja_music_heart, R.string.meetune_like, () -> {
             popup.dismiss();
             rate(a, item, "like", R.string.meetune_liked_done);
         });
-        button(top, R.drawable.ic_meetune_heart_broken, R.string.meetune_dislike, () -> {
+        button(top, R.drawable.ic_maja_music_heart_broken, R.string.meetune_dislike, () -> {
             popup.dismiss();
             rate(a, item, "dislike", R.string.meetune_disliked);
         });
-        button(top, R.drawable.ic_meetune_share, R.string.mobile_watch_share, () -> {
+        button(top, R.drawable.ic_maja_music_share, R.string.mobile_watch_share, () -> {
             popup.dismiss();
             a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, Uri.parse(MusicApi.ORIGIN + "/watch?v=" + item.videoId).toString()), null));
@@ -107,7 +107,7 @@ public final class MajaMusicSongMenu {
                 });
             }
         }
-        row(content, R.drawable.ic_meetune_video, a.getString(R.string.meetune_convert_video), null, () -> {
+        row(content, R.drawable.ic_maja_music_video, a.getString(R.string.meetune_convert_video), null, () -> {
             popup.dismiss();
             MajaMusic.watch(a, item);
         });
@@ -117,13 +117,13 @@ public final class MajaMusicSongMenu {
             MajaMusicLibrary.addSheet(a, item); // a phone playlist, no account needed; a YouTube one when signed in
         });
         content.addView(divider(a));
-        row(content, R.drawable.ic_meetune_radio, a.getString(R.string.meetune_start_radio), null, () -> {
+        row(content, R.drawable.ic_maja_music_radio, a.getString(R.string.meetune_start_radio), null, () -> {
             popup.dismiss();
             MusicApi.Item radio = copy(item);
             radio.playlistId = null; // MajaMusic.video makes it the song's own radio (RDAMVM)
             MajaMusic.startRadio(a, radio);
         });
-        row(content, R.drawable.ic_meetune_play_next, a.getString(R.string.meetune_play_next), null, () -> {
+        row(content, R.drawable.ic_maja_music_play_next, a.getString(R.string.meetune_play_next), null, () -> {
             popup.dismiss();
             MajaMusic.queue(a, item, true);
             MobileSnackbar.show(a, R.string.meetune_queued_next);
@@ -135,21 +135,21 @@ public final class MajaMusicSongMenu {
         });
         com.khepilabs.khepitube.mobile.downloads.DownloadItem saved = MajaMusic.songDownload(a, item.videoId);
         if (saved != null) { // already on the phone (or coming): its Delete instead of a second Download
-            row(content, R.drawable.ic_meetune_delete, a.getString(R.string.mobile_download_delete), null, () -> {
+            row(content, R.drawable.ic_maja_music_delete, a.getString(R.string.mobile_download_delete), null, () -> {
                 popup.dismiss();
                 com.khepilabs.khepitube.mobile.downloads.DownloadMenu.delete(a, saved);
                 com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin.forgetLyrics(a, saved.videoId);
                 MobileSnackbar.show(a, R.string.meetune_download_deleted);
                 if (a instanceof MajaMusicActivity) ((MajaMusicActivity) a).downloadsChanged();
             });
-        } else row(content, R.drawable.ic_meetune_download, a.getString(R.string.meetune_download), null, () -> {
+        } else row(content, R.drawable.ic_maja_music_download, a.getString(R.string.meetune_download), null, () -> {
             popup.dismiss();
             com.khepilabs.khepitube.mobile.downloads.DownloadPicker.show(a, MajaMusic.video(item), MajaMusic.downloadQuality(a));
             if (MajaMusic.downloadLyrics(a)) {
                 com.khepilabs.khepitube.mobile.ui.playback.MajaMusicPlayerSkin.keepLyrics(a, MajaMusic.video(item));
             }
         });
-        row(content, R.drawable.ic_meetune_broom, a.getString(R.string.meetune_uncache), null, () -> {
+        row(content, R.drawable.ic_maja_music_broom, a.getString(R.string.meetune_uncache), null, () -> {
             popup.dismiss();
             String id = item.videoId;
             MajaMusic.run(a, () -> MajaMusic.uncache(a, id), (removed, error) ->
@@ -158,18 +158,18 @@ public final class MajaMusicSongMenu {
         });
         content.addView(divider(a));
         if (item.albumId != null) {
-            row(content, R.drawable.ic_meetune_album, a.getString(R.string.meetune_open_album), item.album, () -> {
+            row(content, R.drawable.ic_maja_music_album, a.getString(R.string.meetune_open_album), item.album, () -> {
                 popup.dismiss();
                 openBrowse.accept(item.albumId);
             });
         }
         if (item.artistId != null) {
-            row(content, R.drawable.ic_meetune_artist, a.getString(R.string.meetune_open_artist), item.artist, () -> {
+            row(content, R.drawable.ic_maja_music_artist, a.getString(R.string.meetune_open_artist), item.artist, () -> {
                 popup.dismiss();
                 openBrowse.accept(item.artistId);
             });
         }
-        row(content, R.drawable.ic_meetune_info, a.getString(R.string.meetune_song_info), null, () -> {
+        row(content, R.drawable.ic_maja_music_info, a.getString(R.string.meetune_song_info), null, () -> {
             popup.dismiss();
             songInfo(a, item);
         });
@@ -217,7 +217,7 @@ public final class MajaMusicSongMenu {
 
     static PopupWindow glassPrompt(Activity a, LinearLayout content, @Nullable String title,
                                    @Nullable String message, int cancelLabel) {
-        a.getLayoutInflater().inflate(R.layout.meetune_glass_prompt, content);
+        a.getLayoutInflater().inflate(R.layout.maja_music_glass_prompt, content);
         PopupWindow popup = glassPopup(a, content, 320, 28);
         TextView heading = content.findViewById(android.R.id.title);
         heading.setText(title);
@@ -255,7 +255,7 @@ public final class MajaMusicSongMenu {
         content.addView(value);
         LinearLayout buttons = new LinearLayout(a);
         content.addView(buttons);
-        button(buttons, R.drawable.ic_meetune_rewind, R.string.meetune_lyrics_later, () -> {
+        button(buttons, R.drawable.ic_maja_music_rewind, R.string.meetune_lyrics_later, () -> {
             set.accept(get.getAsLong() - 500);
             show.run();
         });
@@ -263,7 +263,7 @@ public final class MajaMusicSongMenu {
             set.accept(0);
             show.run();
         });
-        button(buttons, R.drawable.ic_meetune_forward, R.string.meetune_lyrics_sooner, () -> {
+        button(buttons, R.drawable.ic_maja_music_forward, R.string.meetune_lyrics_sooner, () -> {
             set.accept(get.getAsLong() + 500);
             show.run();
         });

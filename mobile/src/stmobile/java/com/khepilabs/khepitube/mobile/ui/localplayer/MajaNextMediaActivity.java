@@ -34,6 +34,8 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.khepilabs.khepitube.common.app.models.data.Video;
 import com.khepilabs.khepitube.mobile.downloads.DownloadOptions;
+import com.khepilabs.khepitube.mobile.ui.browse.MobileBrowseActivity;
+import com.khepilabs.khepitube.mobile.ui.common.MajaCurvedNavView;
 import com.khepilabs.khepitube.mobile.ui.common.MajaLocalMedia;
 import com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar;
 import com.khepilabs.khepitube.mobile.ui.settings.MobileSettingsActivity;
@@ -81,13 +83,23 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
     private RecyclerView mRecycler;
     private EntryAdapter mAdapter;
     private TextView mTvTitle;
+    private TextView mTvSubtitle;
+    private View mBtnBack;
+    private View mBtnTrash;
+    private View mSegContainer;
+    private View mSegIndicator;
     private TextView mTabVideos;
     private TextView mTabAudio;
+    private TextView mTabFolders;
+    private ImageView mIcTabVideos;
+    private ImageView mIcTabAudio;
+    private ImageView mIcTabFolders;
     private TextView mChipAll;
     private TextView mChipFolders;
     private TextView mChipSort;
     private TextView mChipLength;
     private TextView mBtnViewMode;
+    private View mBtnSort;
     private TextView mTvTrashBadge;
     private View mTrashBanner;
     private TextView mTvTrashBannerTitle;
@@ -129,13 +141,23 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
         mGridMode = MajaLocalPlayerPrefs.isGridView(this);
 
         mTvTitle = findViewById(R.id.tv_media_title);
+        mTvSubtitle = findViewById(R.id.tv_media_subtitle);
+        mBtnBack = findViewById(R.id.btn_media_back);
+        mBtnTrash = findViewById(R.id.btn_media_trash);
+        mSegContainer = findViewById(R.id.seg_container);
+        mSegIndicator = findViewById(R.id.seg_indicator);
         mTabVideos = findViewById(R.id.tab_videos);
         mTabAudio = findViewById(R.id.tab_audio);
+        mTabFolders = findViewById(R.id.tab_folders);
+        mIcTabVideos = findViewById(R.id.ic_tab_videos);
+        mIcTabAudio = findViewById(R.id.ic_tab_audio);
+        mIcTabFolders = findViewById(R.id.ic_tab_folders);
         mChipAll = findViewById(R.id.chip_all);
         mChipFolders = findViewById(R.id.chip_folders);
         mChipSort = findViewById(R.id.chip_sort);
         mChipLength = findViewById(R.id.chip_length);
         mBtnViewMode = findViewById(R.id.btn_media_view_mode);
+        mBtnSort = findViewById(R.id.btn_media_sort);
         mTvTrashBadge = findViewById(R.id.tv_trash_badge);
         mTrashBanner = findViewById(R.id.trash_banner);
         mTvTrashBannerTitle = findViewById(R.id.tv_trash_banner_title);
@@ -169,7 +191,7 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
             applyLayoutManager();
             mAdapter.notifyDataSetChanged();
         });
-        findViewById(R.id.btn_media_trash).setOnClickListener(v -> showTrashSheet());
+        mBtnTrash.setOnClickListener(v -> showTrashSheet());
         findViewById(R.id.btn_trash_manage).setOnClickListener(v -> showTrashSheet());
         findViewById(R.id.btn_media_shuffle).setOnClickListener(v -> playAll(true));
         findViewById(R.id.btn_media_play_all).setOnClickListener(v -> playAll(false));
@@ -185,30 +207,28 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
             }
         });
 
-        mTabVideos.setOnClickListener(v -> {
+        findViewById(R.id.tab_videos_wrap).setOnClickListener(v -> {
             mIsMusicMode = false;
-            mSelectedFolder = null;
-            updateTabs();
-            rebuildList();
-        });
-        mTabAudio.setOnClickListener(v -> {
-            mIsMusicMode = true;
-            mSelectedFolder = null;
-            updateTabs();
-            rebuildList();
-        });
-        mChipAll.setOnClickListener(v -> {
             mFoldersMode = false;
             mSelectedFolder = null;
             updateTabs();
             rebuildList();
         });
-        mChipFolders.setOnClickListener(v -> {
+        findViewById(R.id.tab_audio_wrap).setOnClickListener(v -> {
+            mIsMusicMode = true;
+            mFoldersMode = false;
+            mSelectedFolder = null;
+            updateTabs();
+            rebuildList();
+        });
+        findViewById(R.id.tab_folders_wrap).setOnClickListener(v -> {
+            mIsMusicMode = false;
             mFoldersMode = true;
             mSelectedFolder = null;
             updateTabs();
             rebuildList();
         });
+        mSegContainer.post(() -> positionSegIndicator(false));
 
         mFabPlay.setOnClickListener(v -> onFabPlayClicked());
         mMiniBar.setOnClickListener(v -> startActivity(MajaAudioPlayerActivity.expandIntent(this)));
@@ -225,6 +245,7 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
         });
 
         updateTabs();
+        setupBottomCurvedNav();
         if (!MajaLocalMedia.hasAllPermissions(this)) {
             mPermsLauncher.launch(MajaLocalMedia.requiredPermissions());
         } else {
@@ -234,8 +255,41 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
         updateTrashUi();
     }
 
+    private void setupBottomCurvedNav() {
+        MajaCurvedNavView nav = findViewById(R.id.maja_media_curved_nav);
+        if (nav == null) return;
+        nav.setLightMode(false);
+        List<MajaCurvedNavView.TabItem> tabs = new ArrayList<>();
+        // Match MobileBrowseActivity's fixed 4-tab bar: Home, Shorts, Media, Library (no dead History tab).
+        tabs.add(new MajaCurvedNavView.TabItem(0, "Home", androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_nav_home)));
+        tabs.add(new MajaCurvedNavView.TabItem(1, "Shorts", androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_nav_shorts)));
+        tabs.add(new MajaCurvedNavView.TabItem(2, "Media", androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_menu_folder)));
+        tabs.add(new MajaCurvedNavView.TabItem(3, "Library", androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_maja_music_library)));
+        nav.setTabs(tabs, 2);
+        nav.setOnTabClickListener((itemId, index, isReselect) -> {
+            if (isReselect || itemId == 2) {
+                if (mFoldersMode && mSelectedFolder != null) {
+                    mSelectedFolder = null;
+                    updateTabs();
+                    rebuildList();
+                } else if (mRecycler != null) {
+                    mRecycler.smoothScrollToPosition(0);
+                }
+                return;
+            }
+            Intent browse = new Intent(this, MobileBrowseActivity.class);
+            browse.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            browse.putExtra("maja_select_nav_index", itemId);
+            startActivity(browse);
+            finish();
+        });
+    }
+
     private void applyLayoutManager() {
-        mRecycler.setLayoutManager(mGridMode ? new GridLayoutManager(this, 2) : new LinearLayoutManager(this));
+        boolean twoCol = (mFoldersMode && mSelectedFolder == null) || (mGridMode && !mIsMusicMode);
+        mRecycler.setLayoutManager(twoCol ? new GridLayoutManager(this, 2) : new LinearLayoutManager(this));
+        int hPad = twoCol ? Math.round(9 * getResources().getDisplayMetrics().density) : 0;
+        mRecycler.setPadding(hPad, mRecycler.getPaddingTop(), hPad, mRecycler.getPaddingBottom());
         mBtnViewMode.setText(mGridMode ? "☰" : "⊞");
     }
 
@@ -329,6 +383,8 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
 
     private void updateTrashUi() {
         int count = MajaTrashStore.count(this);
+        // Always keep Trash button accessible in header; show badge + banner only when count > 0
+        mBtnTrash.setVisibility(View.VISIBLE);
         if (count > 0) {
             mTvTrashBadge.setVisibility(View.VISIBLE);
             mTvTrashBadge.setText(String.valueOf(count));
@@ -352,44 +408,180 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
 
     private void showSortDialog() {
         String[] opts = {"Date added", "Name (A–Z)", "Size (Largest)", "Duration (Longest)"};
-        new AlertDialog.Builder(this)
-                .setTitle("Sort by")
-                .setSingleChoiceItems(opts, mSort, (d, which) -> {
-                    mSort = which;
-                    mChipSort.setText(opts[which].split(" ")[0] + " ▾");
-                    d.dismiss();
-                    rebuildList();
-                })
-                .show();
+        showThemedOptionSheet("SORT BY", opts, mSort, which -> {
+            mSort = which;
+            mChipSort.setText(opts[which].split(" ")[0] + " ▾");
+            rebuildList();
+        });
     }
 
     private void showLengthDialog() {
-        String[] opts = {"Any length", "Under 5 min", "5 – 20 min", "Over 20 min"};
-        new AlertDialog.Builder(this)
-                .setTitle("Duration filter")
-                .setSingleChoiceItems(opts, mLengthFilter, (d, which) -> {
-                    mLengthFilter = which;
-                    mChipLength.setText(opts[which]);
-                    d.dismiss();
-                    rebuildList();
-                })
-                .show();
+        String[] shortLabels = {"Length", "< 5 min", "5 – 20 min", "20+ min"};
+        String[] fullLabels = {"All lengths", "Under 5 minutes", "5 – 20 minutes", "Over 20 minutes"};
+        showThemedOptionSheet("DURATION FILTER", fullLabels, mLengthFilter, which -> {
+            mLengthFilter = which;
+            mChipLength.setText(shortLabels[which]);
+            styleMajaPill(mChipLength, mLengthFilter != LEN_ANY);
+            rebuildList();
+        });
+    }
+
+    private void showThemedOptionSheet(String title, String[] options, int selectedIndex,
+                                       java.util.function.IntConsumer onPick) {
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF10111C);
+        root.setPadding(Math.round(16 * d), Math.round(12 * d), Math.round(16 * d), Math.round(22 * d));
+
+        View handle = new View(this);
+        android.graphics.drawable.GradientDrawable hBg = new android.graphics.drawable.GradientDrawable();
+        hBg.setColor(0xFF565463);
+        hBg.setCornerRadius(4 * d);
+        handle.setBackground(hBg);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(Math.round(38 * d), Math.round(4 * d));
+        hlp.gravity = Gravity.CENTER_HORIZONTAL;
+        hlp.bottomMargin = Math.round(16 * d);
+        root.addView(handle, hlp);
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(0xFF79E7CE);
+        tvTitle.setTextSize(11f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setLetterSpacing(0.14f);
+        tvTitle.setPadding(Math.round(6 * d), 0, 0, Math.round(10 * d));
+        root.addView(tvTitle);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_maja_panel);
+        card.setPadding(Math.round(6 * d), Math.round(4 * d), Math.round(6 * d), Math.round(4 * d));
+        root.addView(card, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        for (int i = 0; i < options.length; i++) {
+            final int idx = i;
+            boolean active = (i == selectedIndex);
+            if (i > 0) {
+                View div = new View(this);
+                div.setBackgroundColor(0x16E2E1FF);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(d)));
+                dlp.setMarginStart(Math.round(14 * d));
+                dlp.setMarginEnd(Math.round(14 * d));
+                card.addView(div, dlp);
+            }
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setPadding(Math.round(14 * d), Math.round(14 * d), Math.round(14 * d), Math.round(14 * d));
+
+            TextView label = new TextView(this);
+            label.setText(options[i]);
+            label.setTextColor(active ? 0xFFC5ACFF : 0xFFF9F8FF);
+            label.setTextSize(15f);
+            label.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            if (active) {
+                TextView check = new TextView(this);
+                check.setText("✓");
+                check.setTextColor(0xFFC5ACFF);
+                check.setTextSize(16f);
+                check.setTypeface(null, android.graphics.Typeface.BOLD);
+                row.addView(check);
+            }
+            row.setOnClickListener(v -> {
+                sheet.dismiss();
+                onPick.accept(idx);
+            });
+            card.addView(row);
+        }
+
+        sheet.setContentView(root);
+        sheet.show();
+    }
+
+    private int activeSegIndex() {
+        if (mFoldersMode) return 2;
+        if (mIsMusicMode) return 1;
+        return 0;
+    }
+
+    private void positionSegIndicator(boolean animate) {
+        int innerW = mSegContainer.getWidth() - mSegContainer.getPaddingLeft() - mSegContainer.getPaddingRight();
+        if (innerW <= 0) return;
+        float tabW = innerW / 3f;
+        ViewGroup.LayoutParams lp = mSegIndicator.getLayoutParams();
+        int targetW = Math.round(tabW);
+        if (lp.width != targetW) {
+            lp.width = targetW;
+            mSegIndicator.setLayoutParams(lp);
+        }
+        float targetX = activeSegIndex() * tabW;
+        if (animate) {
+            mSegIndicator.animate()
+                    .translationX(targetX)
+                    .setDuration(260L)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
+                    .start();
+        } else {
+            mSegIndicator.setTranslationX(targetX);
+        }
+    }
+
+    private void styleSegTab(TextView tv, ImageView iv, boolean active) {
+        int color = active ? 0xFF10111C : 0xFFF9F8FF;
+        tv.setTextColor(color);
+        iv.setImageTintList(android.content.res.ColorStateList.valueOf(color));
     }
 
     private void updateTabs() {
-        mTabVideos.setAlpha(!mIsMusicMode ? 1f : 0.55f);
-        mTabAudio.setAlpha(mIsMusicMode ? 1f : 0.55f);
-        mChipAll.setText(mFoldersMode ? "All" : "✓ All");
-        mChipAll.setAlpha(!mFoldersMode ? 1f : 0.6f);
-        mChipFolders.setText(mFoldersMode ? "✓ Folders" : "Folders");
-        mChipFolders.setAlpha(mFoldersMode ? 1f : 0.6f);
-        mTvTitle.setText(mFoldersMode && mSelectedFolder != null ? mSelectedFolder : "Local media");
+        int seg = activeSegIndex();
+        styleSegTab(mTabVideos, mIcTabVideos, seg == 0);
+        styleSegTab(mTabAudio, mIcTabAudio, seg == 1);
+        styleSegTab(mTabFolders, mIcTabFolders, seg == 2);
+        positionSegIndicator(true);
+
+        boolean inFolder = mFoldersMode && mSelectedFolder != null;
+        mTvTitle.setText(inFolder ? mSelectedFolder : "Local media");
+        mTvSubtitle.setText(inFolder ? "Folder · On this device" : "On this device");
+        mBtnBack.setVisibility(inFolder ? View.VISIBLE : View.GONE);
+
+        mEtSearch.setHint(seg == 1 ? "Search music" : (seg == 2 && !inFolder ? "Search folders" : "Search videos"));
+
+        boolean showFilterTools = !(mFoldersMode && mSelectedFolder == null);
+        mChipLength.setVisibility(showFilterTools ? View.VISIBLE : View.GONE);
+        mBtnSort.setVisibility(showFilterTools ? View.VISIBLE : View.GONE);
+        mBtnViewMode.setVisibility((showFilterTools && !mIsMusicMode) ? View.VISIBLE : View.GONE);
+        styleMajaPill(mChipLength, mLengthFilter != LEN_ANY);
+    }
+
+    private void styleMajaPill(TextView tv, boolean active) {
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(14f * getResources().getDisplayMetrics().density);
+        if (active) {
+            bg.setColor(getColor(R.color.maja_violet));
+            tv.setTextColor(getColor(R.color.maja_on_violet));
+        } else {
+            bg.setColor(getColor(R.color.maja_chip));
+            bg.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)), getColor(R.color.maja_hairline));
+            tv.setTextColor(getColor(R.color.maja_text));
+        }
+        tv.setBackground(bg);
+        tv.setAlpha(1f);
     }
 
     private void loadData() {
         boolean hasAny = MajaLocalMedia.hasVideoPermission(this) || MajaLocalMedia.hasAudioPermission(this);
         if (!hasAny) {
             mVisible.clear();
+            applyLayoutManager();
             mAdapter.notifyDataSetChanged();
             mEmptyBox.setVisibility(View.VISIBLE);
             mTvEmpty.setText("Allow storage permission to browse local videos and music");
@@ -438,7 +630,7 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
                 row.thumbUri = e.getValue().get(0).cardImageUrl;
                 mVisible.add(row);
             }
-            mTvCount.setText(mVisible.size() + (mVisible.size() == 1 ? " folder" : " folders"));
+            mTvCount.setText(mVisible.isEmpty() ? "On this device" : mVisible.size() + (mVisible.size() == 1 ? " folder" : " folders"));
         } else {
             for (Video v : filtered) {
                 if (mFoldersMode && mSelectedFolder != null) {
@@ -451,6 +643,7 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
                     : (mVisible.size() == 1 ? " video" : " videos")));
         }
 
+        applyLayoutManager();
         mAdapter.notifyDataSetChanged();
         if (mVisible.isEmpty()) {
             mEmptyBox.setVisibility(View.VISIBLE);
@@ -939,28 +1132,64 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
     }
 
     private final class EntryAdapter extends RecyclerView.Adapter<EntryHolder> {
+        private static final int TYPE_LIST = 0;
+        private static final int TYPE_GRID = 1;
+        private static final int TYPE_FOLDER = 2;
+
+        @Override
+        public int getItemViewType(int position) {
+            Entry e = mVisible.get(position);
+            if (e.isFolder) return TYPE_FOLDER;
+            if (mGridMode && !mIsMusicMode) return TYPE_GRID;
+            return TYPE_LIST;
+        }
+
         @NonNull
         @Override
         public EntryHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_maja_media_entry, parent, false);
-            return new EntryHolder(v);
+            int layout = viewType == TYPE_FOLDER ? R.layout.item_maja_media_folder
+                    : viewType == TYPE_GRID ? R.layout.item_maja_media_grid
+                    : R.layout.item_maja_media_entry;
+            View v = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
+            return new EntryHolder(v, viewType);
         }
 
         @Override
         public void onBindViewHolder(@NonNull EntryHolder h, int pos) {
             Entry e = mVisible.get(pos);
+            float d = h.itemView.getResources().getDisplayMetrics().density;
             h.title.setText(e.title);
             h.sub.setText(e.sub);
-            if (e.badge != null && !e.badge.isEmpty()) {
-                h.badge.setVisibility(View.VISIBLE);
-                h.badge.setText(e.badge);
-            } else {
-                h.badge.setVisibility(View.GONE);
-            }
-            if (e.isFolder) {
+
+            if (h.viewType == TYPE_FOLDER) {
+                boolean even = (pos % 2 == 1);
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        even ? new int[]{0xFF164340, 0xFF102326} : new int[]{0xFF392859, 0xFF201A30});
+                bg.setCornerRadius(21f * d);
+                h.itemView.setBackground(bg);
                 h.thumb.setImageResource(R.drawable.ic_menu_folder);
+                h.thumb.setImageTintList(android.content.res.ColorStateList.valueOf(
+                        even ? 0xFF99EBD9 : 0xFFD8BAFF));
+                h.badge.setVisibility(View.GONE);
                 h.more.setVisibility(View.GONE);
             } else {
+                if (h.viewType == TYPE_LIST && h.thumbBox != null) {
+                    ViewGroup.LayoutParams lp = h.thumbBox.getLayoutParams();
+                    int tw = Math.round((mIsMusicMode ? 52f : 96f) * d);
+                    int th = Math.round((mIsMusicMode ? 52f : 56f) * d);
+                    if (lp.width != tw || lp.height != th) {
+                        lp.width = tw;
+                        lp.height = th;
+                        h.thumbBox.setLayoutParams(lp);
+                    }
+                }
+                if (e.badge != null && !e.badge.isEmpty()) {
+                    h.badge.setVisibility(View.VISIBLE);
+                    h.badge.setText(e.badge);
+                } else {
+                    h.badge.setVisibility(View.GONE);
+                }
                 h.more.setVisibility(View.VISIBLE);
                 if (e.thumbUri != null && !e.thumbUri.isEmpty()) {
                     Glide.with(h.thumb).load(e.thumbUri)
@@ -969,9 +1198,10 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
                             .centerCrop()
                             .into(h.thumb);
                 } else {
-                    h.thumb.setImageResource(R.drawable.ic_maja_logo);
+                    h.thumb.setImageResource(mIsMusicMode ? R.drawable.ic_maja_logo : R.drawable.ic_menu_folder);
                 }
             }
+
             h.itemView.setOnClickListener(v -> {
                 if (e.isFolder) {
                     mSelectedFolder = e.folderName;
@@ -1000,14 +1230,18 @@ public class MajaNextMediaActivity extends AppCompatActivity implements MajaAudi
     }
 
     private static final class EntryHolder extends RecyclerView.ViewHolder {
+        final int viewType;
+        @Nullable final View thumbBox;
         final ImageView thumb;
         final TextView badge;
         final TextView title;
         final TextView sub;
         final TextView more;
 
-        EntryHolder(@NonNull View v) {
+        EntryHolder(@NonNull View v, int viewType) {
             super(v);
+            this.viewType = viewType;
+            thumbBox = v.findViewById(R.id.thumb_box);
             thumb = v.findViewById(R.id.iv_thumb);
             badge = v.findViewById(R.id.tv_badge);
             title = v.findViewById(R.id.tv_title);

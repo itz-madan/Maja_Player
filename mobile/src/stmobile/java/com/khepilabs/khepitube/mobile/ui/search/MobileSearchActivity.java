@@ -1121,8 +1121,7 @@ public class MobileSearchActivity extends MobileActivity
                 mSearchMessage.setVisibility(View.GONE);
                 setSkeletonVisible(false);
                 if (mBuzzedSequence != mSubmitSequence) {
-                    mBuzzedSequence = mSubmitSequence; // once per search, not per page scrolled in
-                    com.khepilabs.khepitube.mobile.ui.common.Haptics.loaded(mSkeleton);
+                    mBuzzedSequence = mSubmitSequence; // once per search, vibration disabled
                 }
             }
         });

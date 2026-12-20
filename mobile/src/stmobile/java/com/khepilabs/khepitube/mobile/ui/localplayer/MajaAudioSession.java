@@ -49,9 +49,32 @@ public final class MajaAudioSession {
         sExternalVideoPauser = pauser;
     }
 
-    private static void pauseExternalVideo() {
+    public static void pauseExternalVideo() {
         if (sExternalVideoPauser != null) {
             sExternalVideoPauser.run();
+        }
+    }
+
+    @Nullable
+    private static Runnable sLocalVideoPauser;
+
+    public static void setLocalVideoPauser(@Nullable Runnable pauser) {
+        sLocalVideoPauser = pauser;
+    }
+
+    /** Stops local audio session and pauses any active local video player when online playback starts. */
+    public static void stopLocalMediaIfPlaying() {
+        try {
+            if (INSTANCE.isPlaying() || INSTANCE.hasTrack()) {
+                INSTANCE.stop();
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (sLocalVideoPauser != null) {
+                sLocalVideoPauser.run();
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -250,5 +273,69 @@ public final class MajaAudioSession {
     @Nullable
     public String currentArt() {
         return mIndex >= 0 && mIndex < mArts.size() ? mArts.get(mIndex) : null;
+    }
+
+    public int getCurrentIndex() {
+        return mIndex;
+    }
+
+    public int getQueueSize() {
+        return mUris.size();
+    }
+
+    public List<String> getQueueTitles() {
+        return new ArrayList<>(mTitles);
+    }
+
+    public List<String> getQueueArtists() {
+        return new ArrayList<>(mArtists);
+    }
+
+    public List<String> getQueueArts() {
+        return new ArrayList<>(mArts);
+    }
+
+    public void jumpToIndex(int index) {
+        if (mPlayer == null || index < 0 || index >= mUris.size()) return;
+        mIndex = index;
+        pauseExternalVideo();
+        mPlayer.seekToDefaultPosition(index);
+        mPlayer.play();
+        notifyListeners();
+    }
+
+    public void removeFromQueue(int index) {
+        if (mPlayer == null || index < 0 || index >= mUris.size()) return;
+        if (mUris.size() == 1) {
+            stop();
+            return;
+        }
+        mUris.remove(index);
+        mTitles.remove(index);
+        mArtists.remove(index);
+        mArts.remove(index);
+        mPlayer.removeMediaItem(index);
+        mIndex = Math.max(0, Math.min(mPlayer.getCurrentMediaItemIndex(), mUris.size() - 1));
+        notifyListeners();
+    }
+
+    public void moveInQueue(int from, int to) {
+        if (mPlayer == null || from == to || from < 0 || to < 0
+                || from >= mUris.size() || to >= mUris.size()) return;
+        String u = mUris.remove(from);
+        String t = mTitles.remove(from);
+        String a = mArtists.remove(from);
+        String art = mArts.remove(from);
+        mUris.add(to, u);
+        mTitles.add(to, t);
+        mArtists.add(to, a);
+        mArts.add(to, art);
+        mPlayer.moveMediaItem(from, to);
+        mIndex = mPlayer.getCurrentMediaItemIndex();
+        notifyListeners();
+    }
+
+    public void clearQueue() {
+        stop();
     }
 }

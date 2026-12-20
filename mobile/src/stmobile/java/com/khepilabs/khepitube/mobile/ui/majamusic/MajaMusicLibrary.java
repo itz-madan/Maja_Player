@@ -369,7 +369,7 @@ public final class MajaMusicLibrary {
                 askName(a, card.title, name -> rename(a, id, name));
             });
         }
-        MajaMusicSongMenu.row(content, R.drawable.ic_meetune_delete, a.getString(isPlaylist(id)
+        MajaMusicSongMenu.row(content, R.drawable.ic_maja_music_delete, a.getString(isPlaylist(id)
                 ? R.string.meetune_delete_playlist : R.string.meetune_unsave_phone), null, () -> {
             popup.dismiss();
             delete(a, id);

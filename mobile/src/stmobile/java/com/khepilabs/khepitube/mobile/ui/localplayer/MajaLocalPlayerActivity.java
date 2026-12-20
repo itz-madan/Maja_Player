@@ -281,6 +281,13 @@ public class MajaLocalPlayerActivity extends AppCompatActivity {
             mPlayer.setPlaybackParameters(new PlaybackParameters(defSpeed));
             mBtnSpeed.setText(String.format(Locale.US, "%sx", defSpeed == (int) defSpeed ? String.valueOf((int) defSpeed) : String.valueOf(defSpeed)));
             mPlayer.setPauseAtEndOfMediaItems(!MajaLocalPlayerPrefs.isAutoplayNext(this));
+            MajaAudioSession.pauseExternalVideo();
+            MajaAudioSession.instance().pause();
+            MajaAudioSession.setLocalVideoPauser(() -> {
+                if (mPlayer != null && mPlayer.isPlaying()) {
+                    mPlayer.pause();
+                }
+            });
             mPlayer.prepare();
             mPlayer.play();
         }
@@ -295,6 +302,7 @@ public class MajaLocalPlayerActivity extends AppCompatActivity {
                     else mAudioPulseAnim.pause();
                 }
                 if (isPlaying) {
+                    MajaAudioSession.pauseExternalVideo();
                     MajaAudioSession.instance().pause();
                     if (!mIsAudio) scheduleHideControls();
                 } else {
@@ -695,6 +703,7 @@ public class MajaLocalPlayerActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        MajaAudioSession.setLocalVideoPauser(null);
         mHandler.removeCallbacksAndMessages(null);
         if (mPlayer != null) {
             mPlayer.release();

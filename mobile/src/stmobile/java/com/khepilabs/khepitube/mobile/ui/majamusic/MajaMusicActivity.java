@@ -290,8 +290,8 @@ public class MajaMusicActivity extends MobileActivity implements MiniPlayerBridg
 
         Menu menu = mNav.getMenu();
         menu.add(Menu.NONE, HOME, 0, R.string.meetune_home).setIcon(R.drawable.ic_nav_home);
-        menu.add(Menu.NONE, EXPLORE, 1, R.string.meetune_explore).setIcon(R.drawable.ic_meetune_explore);
-        menu.add(Menu.NONE, LIBRARY, 2, R.string.meetune_library).setIcon(R.drawable.ic_meetune_library);
+        menu.add(Menu.NONE, EXPLORE, 1, R.string.meetune_explore).setIcon(R.drawable.ic_maja_music_explore);
+        menu.add(Menu.NONE, LIBRARY, 2, R.string.meetune_library).setIcon(R.drawable.ic_maja_music_library);
         // MAJA: Search is permanently fixed in the top bar, never in the bottom nav.
         // MeeTube's own bar: its lens, glow, drag and tab-name setting (Settings > Tabs, MeeTube's).
         mNavBar = new GlassNavBar(this, findViewById(R.id.meetune_nav_glass), mNav,
@@ -680,7 +680,7 @@ public class MajaMusicActivity extends MobileActivity implements MiniPlayerBridg
         downloads.kind = MusicApi.CARD;
         downloads.title = getString(R.string.meetune_downloads);
         downloads.browseId = MajaMusic.DOWNLOADS;
-        downloads.icon = R.drawable.ic_meetune_download;
+        downloads.icon = R.drawable.ic_maja_music_download;
         List<MusicApi.Shelf> saved = MajaMusic.downloads(this);
         int count = saved.isEmpty() ? 0 : saved.get(0).items.size();
         downloads.subtitle = getResources().getQuantityString(R.plurals.meetune_download_count, count, count);
@@ -688,7 +688,7 @@ public class MajaMusicActivity extends MobileActivity implements MiniPlayerBridg
         history.kind = MusicApi.CARD;
         history.title = getString(R.string.meetune_history);
         history.browseId = MajaMusic.HISTORY;
-        history.icon = R.drawable.ic_meetune_history;
+        history.icon = R.drawable.ic_maja_music_history;
         List<MusicApi.Shelf> played = MajaMusic.history(this);
         int plays = played.isEmpty() ? 0 : played.get(0).items.size();
         history.subtitle = getResources().getQuantityString(R.plurals.meetune_history_count, plays, plays);
@@ -1626,7 +1626,7 @@ public class MajaMusicActivity extends MobileActivity implements MiniPlayerBridg
                 return R.string.meetune_playlist_renamed;
             }));
         });
-        MajaMusicSongMenu.row(content, R.drawable.ic_meetune_delete, getString(R.string.meetune_delete_playlist), null, () -> {
+        MajaMusicSongMenu.row(content, R.drawable.ic_maja_music_delete, getString(R.string.meetune_delete_playlist), null, () -> {
             popup.dismiss();
             MajaMusicSongMenu.glassConfirm(this, getString(R.string.meetune_delete_playlist),
                     getString(R.string.meetune_delete_playlist_ask, card.title), android.R.string.cancel,
@@ -1671,7 +1671,7 @@ public class MajaMusicActivity extends MobileActivity implements MiniPlayerBridg
         Page page = current();
         if (page != null && MajaMusicLibrary.isPlaylist(page.browseId) && item.videoId != null) {
             String list = page.browseId;
-            MajaMusicSongMenu.show(this, anchor, item, this::openBrowse, new MajaMusicSongMenu.Row(R.drawable.ic_meetune_delete,
+            MajaMusicSongMenu.show(this, anchor, item, this::openBrowse, new MajaMusicSongMenu.Row(R.drawable.ic_maja_music_delete,
                     R.string.meetune_remove_from_playlist, () -> MajaMusicLibrary.remove(this, list, item.videoId)));
         } else {
             MajaMusicSongMenu.show(this, anchor, item, this::openBrowse);

@@ -31,16 +31,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="20dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="12dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="14dp"
         android:text="@string/mobile_quality_title"
-        android:textColor="@color/mobile_color_on_surface"
-        android:textSize="16sp" />
+        android:textColor="@color/maja_text"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mobile_color_divider" />
+        android:background="@color/maja_hairline" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"

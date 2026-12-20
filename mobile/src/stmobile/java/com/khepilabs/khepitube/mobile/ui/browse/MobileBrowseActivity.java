@@ -356,7 +356,7 @@ public class MobileBrowseActivity extends MobileActivity
     private ImageView mErrorIcon;
     private TextView mErrorMessage;
     private MaterialButton mErrorAction;
-    private ImageButton mSearchButton;
+    private View mSearchButton;
     private ImageButton mCastButton;
     private ImageButton mBellButton;
     /** Process-wide cast session singleton; Browse only reads state + opens the picker. */
@@ -367,6 +367,7 @@ public class MobileBrowseActivity extends MobileActivity
     // MiniPlayerBridge).
     private View mMiniPlayerBar;
     private FrameLayout mMiniPlayerFrame;
+    private com.khepilabs.khepitube.mobile.ui.common.MajaCurvedNavView mMajaCurvedNav;
     private ImageView mMiniFreeze;
     private TextureView mMiniTexture;
     private ImageButton mMiniPlayPause;
@@ -598,12 +599,8 @@ public class MobileBrowseActivity extends MobileActivity
         View topGlass = findViewById(R.id.mobile_top_glass);
         if (com.khepilabs.khepitube.mobile.ui.common.YouTubeMode.isOn(this)) {
             setUpYouTubeTopBar();
-        } else {
-            com.khepilabs.khepitube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_brand_glass), findViewById(R.id.mobile_blur_target));
-            com.khepilabs.khepitube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_search_glass), findViewById(R.id.mobile_blur_target));
-            com.khepilabs.khepitube.mobile.ui.common.Glass.blur(findViewById(R.id.mobile_bell_glass), findViewById(R.id.mobile_blur_target));
-            com.khepilabs.khepitube.mobile.ui.common.Glass.blur(findViewById(R.id.maja_settings_glass), findViewById(R.id.mobile_blur_target));
         }
+        // Liquid Glass is reserved for the Home bottom navbar; keep top bar clean and solid.
         topGlass.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, oldBottom) -> {
             if (bottom - t != oldBottom - ot) {
                 refreshTopPadding();
@@ -1039,6 +1036,11 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mMiniPlace = null;
         com.khepilabs.khepitube.mobile.ui.playback.MiniSize.apply(this); // the type may have changed while Home stayed alive
+        // Strict mutual exclusion: never show online mini player and local audio mini bar together
+        if (mBrowseAudioMiniBar != null && mBrowseAudioMiniBar.getVisibility() == View.VISIBLE) {
+            mBrowseAudioMiniBar.setVisibility(View.GONE);
+        }
+        com.khepilabs.khepitube.mobile.ui.localplayer.MajaAudioSession.instance().stopLocalMediaIfPlaying();
         mMiniPlayerBar.setVisibility(View.VISIBLE);
         mMiniControls.show();
         updateMiniPlayPauseIcon(player);
@@ -1063,12 +1065,14 @@ public class MobileBrowseActivity extends MobileActivity
         // morph adds its own 12dp margin, so: pill + 12 + 10 - 12.
         float density = getResources().getDisplayMetrics().density;
         View pill = findViewById(R.id.mobile_nav_glass);
-        int pillPx = pill != null && pill.getHeight() > 0 ? pill.getHeight() : Math.round(68 * density);
+        int pillPx = pill != null && pill.getHeight() > 0 ? pill.getHeight() : Math.round(52 * density);
+        // Clear the floating curved navbar + -27dp elevated orb + 9dp breathing gap.
+        int orbClearancePx = Math.round(27 * density);
         // MEETUBE(issue #125): lower by the card's home offset while a scroll has the nav away.
         float homeY = mMiniSwipe != null ? mMiniSwipe.homeY() : 0f;
         // MEETUBE(youtube mode): a docked bar has no 12dp under it to take back.
         int docked = com.khepilabs.khepitube.mobile.ui.common.YouTubeMode.isOn(this) ? Math.round(12 * density) : 0;
-        return Math.max(0, pillPx - docked + Math.round(10 * density - homeY));
+        return Math.max(0, pillPx + orbClearancePx - docked + Math.round(10 * density - homeY));
     }
 
     /**
@@ -1077,11 +1081,15 @@ public class MobileBrowseActivity extends MobileActivity
      * with the row and the tabs as they go (each keeps its own hider).
      */
     private void setUpYouTubeTopBar() {
-        com.khepilabs.khepitube.mobile.ui.common.GlassView brand = findViewById(R.id.mobile_brand_glass);
-        if (brand != null) brand.setPlain();
+        android.view.ViewGroup brand = findViewById(R.id.mobile_brand_glass);
+        if (brand instanceof com.khepilabs.khepitube.mobile.ui.common.GlassView) {
+            ((com.khepilabs.khepitube.mobile.ui.common.GlassView) brand).setPlain();
+        }
         for (int id : new int[] {R.id.mobile_search_glass, R.id.mobile_bell_glass, R.id.maja_settings_glass}) {
-            com.khepilabs.khepitube.mobile.ui.common.GlassView gv = findViewById(id);
-            if (gv != null) gv.setPlain();
+            android.view.View v = findViewById(id);
+            if (v instanceof com.khepilabs.khepitube.mobile.ui.common.GlassView) {
+                ((com.khepilabs.khepitube.mobile.ui.common.GlassView) v).setPlain();
+            }
         }
         View brandRow = brand.getChildAt(0); // the logo flush with the page's 16dp edge, as YouTube's
         brandRow.setPaddingRelative(0, brandRow.getPaddingTop(), brandRow.getPaddingEnd(), brandRow.getPaddingBottom());
@@ -1134,6 +1142,7 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         liftBottom(findViewById(R.id.mobile_nav_glass), px, true);
+        liftBottom(findViewById(R.id.maja_curved_nav), px, true);
         liftBottom(findViewById(R.id.mobile_search_fab), px, true);
         for (int id : new int[] {R.id.mobile_content_grid, R.id.mobile_error_container, R.id.mobile_you_content}) {
             liftBottom(findViewById(id), px, false);
@@ -1603,6 +1612,19 @@ public class MobileBrowseActivity extends MobileActivity
             mNavHider = new com.khepilabs.khepitube.mobile.ui.common.NavHider(findViewById(R.id.mobile_nav_glass));
             mNavHider.setOnSlide(navY -> { // MEETUBE(issue #125): the mini card follows the nav bar down
                 mNavY = navY;
+                if (mMajaCurvedNav != null) {
+                    float extraOrb = navY > 0f
+                            ? (com.khepilabs.khepitube.mobile.ui.common.MajaCurvedNavView.ORB_HEADROOM_DP + 12f)
+                                    * getResources().getDisplayMetrics().density
+                            : 0f;
+                    mMajaCurvedNav.animate().cancel();
+                    mMajaCurvedNav.animate()
+                            .translationY(navY + extraOrb)
+                            .alpha(navY > 0f ? 0f : 1f)
+                            .setDuration(220L)
+                            .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                            .start();
+                }
                 followNav();
             });
             mNavHider.setMorph(mSearchMorph); // MEETUBE(search fab)
@@ -1733,8 +1755,54 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     private void setupBottomNav() {
+        mMajaCurvedNav = findViewById(R.id.maja_curved_nav);
+        if (mMajaCurvedNav != null) {
+            boolean isNight = (getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            mMajaCurvedNav.setLightMode(!isNight);
+            mMajaCurvedNav.setOnTabClickListener((itemId, index, isReselect) -> {
+                if (itemId == SEARCH_ITEM_ID) {
+                    com.khepilabs.khepitube.mobile.ui.common.Haptics.nav(mBottomNav, 40, 255);
+                    SearchPresenter.instance(this).startSearch(null);
+                    return;
+                }
+                if (isReselect) {
+                    boolean onItsPage = itemId == YOU_ITEM_ID ? mYouShowing
+                            : itemId == MEDIA_ITEM_ID ? mLocalVideosShowing
+                            : !mYouShowing && !mLocalVideosShowing && itemId == toMenuItemId(mCurrentSectionId);
+                    if (!onItsPage) {
+                        onNavItemChosen(itemId);
+                    } else if (itemId != YOU_ITEM_ID && mContentGrid != null
+                            && mContentGrid.getVisibility() == View.VISIBLE && mContentGrid.canScrollVertically(-1)) {
+                        smoothScrollGridToTop();
+                    } else if (itemId != YOU_ITEM_ID && !mYouShowing && mContentSwipe.isEnabled()
+                            && !mContentSwipe.isRefreshing() && mContentGrid != null && mContentGrid.getVisibility() == View.VISIBLE) {
+                        if (mCurrentSectionId == MediaGroup.TYPE_HOME) {
+                            com.liskovsoft.youtubeapi.service.YouTubeContentService.setForceTrendingHomeOnce(true);
+                        }
+                        mContentSwipe.setRefreshing(true);
+                        refreshFeed();
+                    } else {
+                        onNavItemChosen(itemId);
+                    }
+                    return;
+                }
+                com.khepilabs.khepitube.mobile.ui.common.Haptics.nav(mBottomNav, 40, 255);
+                if (mBottomNav.getMenu().findItem(itemId) != null) {
+                    mSuppressNavCallback = true;
+                    mBottomNav.setSelectedItemId(itemId);
+                    mSuppressNavCallback = false;
+                }
+                onNavItemChosen(itemId);
+            });
+            mMajaCurvedNav.setOnTabLongClickListener((itemId, index, anchor) -> showNavHint(anchor, itemId));
+        }
         NavBloom.attach(mBottomNav); // MEETUBE(nav bloom, issue #47)
         mBottomNav.setOnItemSelectedListener(item -> {
+            if (mMajaCurvedNav != null && item.getItemId() != SEARCH_ITEM_ID) {
+                mMajaCurvedNav.setSelectedItemId(item.getItemId(), true);
+            }
             if (item.getItemId() == SEARCH_ITEM_ID) {
                 if (!mSuppressNavCallback) {
                     com.khepilabs.khepitube.mobile.ui.common.Haptics.nav(mBottomNav, 40, 255);
@@ -1785,6 +1853,9 @@ public class MobileBrowseActivity extends MobileActivity
                 smoothScrollGridToTop();
             } else if (item.getItemId() != YOU_ITEM_ID && !mYouShowing && mContentSwipe.isEnabled()
                     && !mContentSwipe.isRefreshing() && mContentGrid != null && mContentGrid.getVisibility() == View.VISIBLE) {
+                if (mCurrentSectionId == MediaGroup.TYPE_HOME) {
+                    com.liskovsoft.youtubeapi.service.YouTubeContentService.setForceTrendingHomeOnce(true);
+                }
                 mContentSwipe.setRefreshing(true);
                 refreshFeed();
             } else {
@@ -2386,6 +2457,7 @@ public class MobileBrowseActivity extends MobileActivity
         // browsing signed-out with stored accounts, so they stay re-selectable).
         // MEETUBE(you page): only the avatar (and Accounts) opens the accounts sheet; the name and
         // email just pop when touched.
+        // MAJA-Soft.html Library row: clean header (no box around Library + Sign in)
         View accountRow = findViewById(R.id.mobile_you_account_row);
         accountRow.setClickable(false);
         accountRow.setBackground(null);
@@ -2399,15 +2471,15 @@ public class MobileBrowseActivity extends MobileActivity
             heroRow.removeAllViews();
             float d = getResources().getDisplayMetrics().density;
             View localCard = buildLibraryQuickCard(
-                    "Local videos", "Device media", R.drawable.ic_menu_folder, 0xFF8B5CF6,
+                    "Local media", "On this device", R.drawable.ic_menu_folder, 0xFFD8BAFF, true,
                     v -> startActivity(new Intent(this, com.khepilabs.khepitube.mobile.ui.localplayer.MajaNextMediaActivity.class)));
             View downloadsCard = buildLibraryQuickCard(
-                    getString(R.string.header_downloads), "Saved offline", R.drawable.ic_nav_downloads_outline, 0xFF14B8A6,
+                    getString(R.string.header_downloads), "Saved offline", R.drawable.ic_nav_downloads_outline, 0xFF99EBD9, false,
                     v -> openFromYou(VideoDownloads.SECTION_ID));
             LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp1.setMarginEnd(Math.round(6 * d));
+            lp1.setMarginEnd(Math.round(5.5f * d));
             LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp2.setMarginStart(Math.round(6 * d));
+            lp2.setMarginStart(Math.round(5.5f * d));
             heroRow.addView(localCard, lp1);
             heroRow.addView(downloadsCard, lp2);
         }
@@ -2488,7 +2560,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (history == null) {
             return;
         }
-        ((TextView) findViewById(R.id.mobile_you_history_title)).setText(history.getTitle());
+        ((TextView) findViewById(R.id.mobile_you_history_title)).setText("Recently watched");
         // MEETUBE(issue #168): the row opens at its start; it kept the last visit's scroll for a frame.
         ((RecyclerView) findViewById(R.id.mobile_you_history_list)).scrollToPosition(0);
         mYouHistoryToStart = true;
@@ -2705,58 +2777,89 @@ public class MobileBrowseActivity extends MobileActivity
         }
 
         if (!library.isEmpty()) {
-            addYouGroupLabel(getString(R.string.mobile_you_library));
-            addYouLines(library, 4);
+            addYouGroupLabel("COLLECTIONS");
+            addYouPanelList(library);
         }
     }
 
+    /** MAJA-Soft.html .panel list: full-width rows with alternating violet/mint icons and hairline dividers. */
+    private void addYouPanelList(List<View> rows) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundResource(R.drawable.bg_maja_panel);
+        panel.setPadding(Math.round(15 * d), Math.round(5 * d), Math.round(15 * d), Math.round(5 * d));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        plp.setMargins(Math.round(14 * d), 0, Math.round(14 * d), 0);
+
+        for (int i = 0; i < rows.size(); i++) {
+            if (i > 0) {
+                View divider = new View(this);
+                divider.setBackgroundColor(0x16E2E1FF);
+                panel.addView(divider, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(d))));
+            }
+            View row = rows.get(i);
+            row.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, Math.round(50 * d)));
+            row.setPadding(0, Math.round(8 * d), 0, Math.round(8 * d));
+            ImageView icon = row.findViewById(R.id.mobile_you_row_icon);
+            if (icon != null) {
+                int tint = (i % 2 == 0) ? 0xFFC5ACFF : 0xFF79E7CE;
+                icon.setImageTintList(android.content.res.ColorStateList.valueOf(tint));
+            }
+            panel.addView(row);
+        }
+        mYouRows.addView(panel, plp);
+    }
+
+    /** MAJA-Soft.html .tile: vertical gradient card with icon on top, bold title, muted subtitle. */
     private View buildLibraryQuickCard(CharSequence title, CharSequence subtitle,
-            @androidx.annotation.DrawableRes int iconRes, int accentColor, View.OnClickListener onClick) {
+            @androidx.annotation.DrawableRes int iconRes, int accentColor, boolean violetTint, View.OnClickListener onClick) {
         float d = getResources().getDisplayMetrics().density;
         LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_maja_settings_card);
-        int pad = Math.round(14 * d);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(android.view.Gravity.START);
+        android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                violetTint ? new int[]{0xFF392859, 0xFF201A30} : new int[]{0xFF164340, 0xFF102326});
+        cardBg.setCornerRadius(21 * d);
+        card.setBackground(cardBg);
+        int pad = Math.round(17 * d);
         card.setPadding(pad, pad, pad, pad);
         card.setClickable(true);
         card.setFocusable(true);
         card.setOnClickListener(onClick);
 
         android.widget.ImageView icon = new android.widget.ImageView(this);
-        int box = Math.round(40 * d);
-        android.graphics.drawable.GradientDrawable badge = new android.graphics.drawable.GradientDrawable();
-        badge.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        badge.setColor((accentColor & 0x00FFFFFF) | 0x26000000);
-        icon.setBackground(badge);
-        int ip = Math.round(9 * d);
-        icon.setPadding(ip, ip, ip, ip);
+        int iconSize = Math.round(24 * d);
         icon.setImageResource(iconRes);
         icon.setImageTintList(android.content.res.ColorStateList.valueOf(accentColor));
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(box, box);
-        ilp.setMarginEnd(Math.round(12 * d));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(iconSize, iconSize);
+        ilp.bottomMargin = Math.round(16 * d);
         card.addView(icon, ilp);
 
-        LinearLayout textCol = new LinearLayout(this);
-        textCol.setOrientation(LinearLayout.VERTICAL);
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface));
-        tvTitle.setTextSize(14.5f);
+        tvTitle.setTextColor(0xFFFFFFFF);
+        tvTitle.setTextSize(15f);
         tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         tvTitle.setMaxLines(1);
         tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        textCol.addView(tvTitle);
+        card.addView(tvTitle);
 
         TextView tvSub = new TextView(this);
         tvSub.setText(subtitle);
-        tvSub.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.mobile_color_on_surface_secondary));
+        tvSub.setTextColor(0xFFD1D2EE);
         tvSub.setTextSize(12f);
         tvSub.setMaxLines(1);
         tvSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        textCol.addView(tvSub);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = Math.round(4 * d);
+        card.addView(tvSub, slp);
 
-        card.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return card;
     }
 
@@ -2888,8 +2991,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (card) {
             target = new LinearLayout(this);
             target.setOrientation(LinearLayout.VERTICAL);
-            target.setBackground(new com.khepilabs.khepitube.mobile.ui.common.AccentCard(this,
-                    com.khepilabs.khepitube.mobile.ui.common.AccentCard.YOU_GLASS));
+            target.setBackgroundResource(R.drawable.bg_maja_panel);
             int pad = Math.round(7 * density);
             target.setPadding(pad, pad, pad, pad);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2927,13 +3029,15 @@ public class MobileBrowseActivity extends MobileActivity
 
     private View youSectionRow(BrowseSection section, boolean tile) {
         int sectionId = section.getId();
-        View row = addYouRow(tile ? R.layout.item_mobile_you_tile : R.layout.item_mobile_you_pill,
+        View row = addYouRow(R.layout.item_mobile_you_row,
                 section.getResId(), section.getTitle(), () -> openFromYou(sectionId));
+        View glass = row.findViewById(R.id.mobile_you_row_glass);
+        if (glass != null) {
+            glass.setBackground(null);
+        }
         float density = getResources().getDisplayMetrics().density;
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                Math.round((tile ? 88 : 64) * density), 1f);
-        int margin = Math.round(5 * density);
-        lp.setMargins(margin, margin, margin, margin);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(50 * density));
         row.setLayoutParams(lp);
         row.setOnLongClickListener(v -> {
             if (mPresenter != null) {
@@ -2949,17 +3053,20 @@ public class MobileBrowseActivity extends MobileActivity
         boolean watchLater = "WL".equals(playlistId);
         String title = getString(watchLater ? R.string.mobile_you_watch_later : R.string.mobile_you_liked_videos);
         int icon = watchLater ? R.drawable.ic_menu_watch_later : R.drawable.ic_watch_thumb_up_outline;
-        View row = addYouRow(R.layout.item_mobile_you_tile, icon, title, () -> {
+        View row = addYouRow(R.layout.item_mobile_you_row, icon, title, () -> {
             Video playlist = new Video();
             playlist.playlistId = playlistId;
             playlist.title = title;
             com.khepilabs.khepitube.common.app.presenters.ChannelUploadsPresenter.instance(this)
                     .openChannel(playlist);
         });
+        View glass = row.findViewById(R.id.mobile_you_row_glass);
+        if (glass != null) {
+            glass.setBackground(null);
+        }
         float density = getResources().getDisplayMetrics().density;
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(88 * density), 1f);
-        int margin = Math.round(5 * density);
-        lp.setMargins(margin, margin, margin, margin);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(50 * density));
         row.setLayoutParams(lp);
         return row;
     }
@@ -2987,19 +3094,44 @@ public class MobileBrowseActivity extends MobileActivity
         return caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
+    private boolean mWasOffline = false;
+
     private void setupOfflineAutoSwitch() {
-        if (!isNetworkAvailable()) {
-            startActivity(com.khepilabs.khepitube.mobile.ui.localplayer.MajaNextMediaActivity.intent(this));
+        mWasOffline = !isNetworkAvailable();
+        if (mWasOffline) {
+            com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
+                    this, "You are offline", "Local Media", this::openLocalVideos);
         }
         android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         if (cm != null && mNetCallback == null) {
             mNetCallback = new android.net.ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(@androidx.annotation.NonNull android.net.Network network) {
+                    if (!mWasOffline) {
+                        return;
+                    }
+                    mWasOffline = false;
                     runOnUiThread(() -> {
                         if (!isFinishing() && !isDestroyed()) {
                             com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
-                                    MobileBrowseActivity.this, "Back online — Online videos ready");
+                                    MobileBrowseActivity.this, "Back online", "Refresh", () -> {
+                                        if (mContentSwipe != null) {
+                                            mContentSwipe.setRefreshing(true);
+                                        }
+                                        refreshFeed();
+                                    });
+                        }
+                    });
+                }
+
+                @Override
+                public void onLost(@androidx.annotation.NonNull android.net.Network network) {
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed() && !isNetworkAvailable() && !mWasOffline) {
+                            mWasOffline = true;
+                            com.khepilabs.khepitube.mobile.ui.common.MobileSnackbar.show(
+                                    MobileBrowseActivity.this, "You are offline", "Local Media",
+                                    MobileBrowseActivity.this::openLocalVideos);
                         }
                     });
                 }
@@ -4349,10 +4481,23 @@ public class MobileBrowseActivity extends MobileActivity
         menu.add(Menu.NONE, MEDIA_ITEM_ID, navSections.size() + 1, R.string.maja_nav_media)
                 .setIcon(R.drawable.ic_menu_folder);
         menu.add(Menu.NONE, YOU_ITEM_ID, navSections.size() + 2, R.string.mobile_nav_you)
-                .setIcon(R.drawable.ic_meetune_library);
+                .setIcon(R.drawable.ic_maja_music_library);
 
         // Re-assert the highlight after clear()/add() wiped it, so the current tab stays lit.
         reassertNavHighlight(menu, true);
+
+        if (mMajaCurvedNav != null) {
+            java.util.List<com.khepilabs.khepitube.mobile.ui.common.MajaCurvedNavView.TabItem> tabs =
+                    new java.util.ArrayList<>();
+            for (int i = 0; i < menu.size(); i++) {
+                android.view.MenuItem mi = menu.getItem(i);
+                tabs.add(new com.khepilabs.khepitube.mobile.ui.common.MajaCurvedNavView.TabItem(
+                        mi.getItemId(),
+                        mi.getTitle() != null ? mi.getTitle().toString() : "",
+                        mi.getIcon()));
+            }
+            mMajaCurvedNav.setTabs(tabs, mBottomNav.getSelectedItemId());
+        }
 
         mSuppressNavCallback = false;
 
@@ -4650,14 +4795,18 @@ public class MobileBrowseActivity extends MobileActivity
         }
 
         Account account = MediaServiceManager.instance().getSelectedAccount();
+        View avatarGlass = findViewById(R.id.mobile_you_avatar_glass);
+        TextView accountBtn = findViewById(R.id.mobile_you_accounts);
         if (account != null) {
             String name = account.getName() != null ? account.getName() : account.getEmail();
-            mYouAccountText.setText(name != null ? name : getString(R.string.settings_accounts));
+            mYouAccountText.setText(name != null ? name : getString(R.string.mobile_you_library));
 
             String email = account.getEmail();
             boolean showEmail = email != null && !email.equals(name);
             mYouAccountSub.setText(showEmail ? email : null);
             mYouAccountSub.setVisibility(showEmail ? View.VISIBLE : View.GONE);
+            if (avatarGlass != null) avatarGlass.setVisibility(View.VISIBLE);
+            if (accountBtn != null) accountBtn.setText(R.string.settings_accounts);
 
             String avatarUrl = account.getAvatarImageUrl();
             if (avatarUrl != null && !avatarUrl.isEmpty()) {
@@ -4670,8 +4819,10 @@ public class MobileBrowseActivity extends MobileActivity
                 mYouAvatar.setImageResource(R.drawable.ic_you_avatar);
             }
         } else {
-            mYouAccountText.setText(R.string.dialog_add_account);
+            mYouAccountText.setText(R.string.mobile_you_library);
             mYouAccountSub.setVisibility(View.GONE);
+            if (avatarGlass != null) avatarGlass.setVisibility(View.GONE);
+            if (accountBtn != null) accountBtn.setText("Sign in");
             mYouAvatar.setImageResource(R.drawable.ic_you_avatar);
         }
     }
@@ -4881,6 +5032,14 @@ public class MobileBrowseActivity extends MobileActivity
         int tab = intent.getIntExtra(EXTRA_NAV_TAB, 0);
         if (tab != 0 && mBottomNav.getMenu().findItem(tab) != null) {
             mBottomNav.setSelectedItemId(tab);
+        }
+        int majaTabIdx = intent.getIntExtra("maja_select_nav_index", -1);
+        if (majaTabIdx >= 0 && mBottomNav != null && majaTabIdx < mBottomNav.getMenu().size()) {
+            int itemId = mBottomNav.getMenu().getItem(majaTabIdx).getItemId();
+            mBottomNav.setSelectedItemId(itemId);
+            if (mMajaCurvedNav != null) {
+                mMajaCurvedNav.setSelectedItemId(itemId, true);
+            }
         }
     }
 

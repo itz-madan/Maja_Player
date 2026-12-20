@@ -196,7 +196,7 @@
                         android:layout_height="15dp"
                         android:layout_marginEnd="4dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_meetune" />
+                        android:src="@drawable/ic_maja_music" />
 
                     <TextView
                         android:id="@+id/maja_mode_label"
@@ -245,7 +245,7 @@
                 android:paddingHorizontal="16dp"
                 android:textColor="@color/mobile_color_on_surface"
                 android:textColorHint="@color/mobile_color_on_surface_secondary"
-                android:textCursorDrawable="@drawable/meetube_search_cursor"
+                android:textCursorDrawable="@drawable/maja_search_cursor"
                 android:textSize="16sp" />
 
             <ImageButton
@@ -314,7 +314,7 @@
                 android:paddingHorizontal="14dp"
                 android:textColor="@color/mobile_color_on_surface"
                 android:textColorHint="@color/mobile_color_on_surface_secondary"
-                android:textCursorDrawable="@drawable/meetube_search_cursor"
+                android:textCursorDrawable="@drawable/maja_search_cursor"
                 android:textSize="15sp" />
 
         </com.khepilabs.khepitube.mobile.ui.common.GlassView>
@@ -342,7 +342,7 @@
                 android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_meetune_sort"
+                android:src="@drawable/ic_maja_music_sort"
                 android:tint="@color/mobile_color_on_surface" />
 
         </com.khepilabs.khepitube.mobile.ui.common.GlassView>
@@ -580,7 +580,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/meetune_play_pause"
                 android:padding="10dp"
-                android:src="@drawable/ic_meetune_pause"
+                android:src="@drawable/ic_maja_music_pause"
                 android:tint="@color/mobile_color_on_surface" />
 
             <ImageView
@@ -590,7 +590,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/meetune_next"
                 android:padding="10dp"
-                android:src="@drawable/ic_meetune_forward"
+                android:src="@drawable/ic_maja_music_forward"
                 android:tint="@color/mobile_color_on_surface" />
 
         </LinearLayout>

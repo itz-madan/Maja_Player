@@ -101,7 +101,7 @@ public final class MajaMusic {
         pausePlaying(false); // a MeeTube video doesn't play on into MajaMusic
         blurAway(from, () -> {
             from.startActivity(new Intent(from, MajaMusicActivity.class));
-            from.overridePendingTransition(R.anim.meetune_switch_enter, R.anim.mobile_stay);
+            from.overridePendingTransition(R.anim.maja_music_switch_enter, R.anim.mobile_stay);
         });
     }
 
@@ -879,7 +879,7 @@ public final class MajaMusic {
 
     /** The player's blurred cover behind everything (its menu's Ambient blur), on unless switched off. */
     public static boolean ambient(Context context) {
-        return prefs(context).getBoolean("ambient", true);
+        return false;
     }
 
     public static void setAmbient(Context context, boolean on) {

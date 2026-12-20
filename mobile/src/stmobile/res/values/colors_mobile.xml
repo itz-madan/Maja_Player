@@ -125,4 +125,19 @@
     <!-- MajaMusic --><color name="meetune_accent">#FF2D55</color>
     <!-- MajaMusic: the music player's glass buttons, white glass over the art in both themes. -->
     <color name="meetune_player_glass">#29FFFFFF</color>
+
+    <!-- MAJA-Soft Design Tokens (Light mode from Etc.zip MAJA-Soft.html) -->
+    <color name="maja_bg">#F0F3FB</color>
+    <color name="maja_panel">#FFFFFF</color>
+    <color name="maja_chip">#E2E6F4</color>
+    <color name="maja_violet">#6740BA</color>
+    <color name="maja_on_violet">#FFFFFF</color>
+    <color name="maja_mint">#087568</color>
+    <color name="maja_on_mint">#FFFFFF</color>
+    <color name="maja_text">#151632</color>
+    <color name="maja_text_secondary">#585D75</color>
+    <color name="maja_hairline">#44737EAB</color>
+    <color name="maja_search_fill">#E2E6F4</color>
+    <color name="maja_search_stroke">#44737EAB</color>
+    <color name="maja_ambient_violet">#4491C6EE</color>
 </resources>

@@ -1,104 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  MEETUBE(list layout): Up next as cards, when Customization > Video layout is Cards - the full-width
-  thumbnail with the title and "Channel • views • date" under it, like the feeds' cards. Same ids
-  as item_mobile_related_video, so RelatedVideoAdapter binds either.
+  MEETUBE(list layout): Up next as cards, when Customization > Video layout is Cards - styled with
+  the same MAJA soft rounded border card as Home (item_video_card). Same ids as
+  item_mobile_related_video, so RelatedVideoAdapter binds either.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/related_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginHorizontal="10dp"
+    android:layout_marginVertical="7dp"
     android:clickable="true"
     android:focusable="true"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/mobile_watch_content_padding"
-    android:paddingTop="6dp"
-    android:paddingBottom="14dp">
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/maja_panel"
+    app:cardCornerRadius="22dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/maja_hairline"
+    app:strokeWidth="1dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="6dp">
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:cardBackgroundColor="@color/mobile_color_placeholder"
-            app:cardCornerRadius="?attr/meetubeCardCorner"
-            app:cardElevation="0dp"
-            app:layout_constraintDimensionRatio="16:9"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-            <!-- MEETUBE(glass): what the badge frosts. -->
-            <com.khepilabs.khepitube.mobile.ui.common.GlassSource
-                android:id="@+id/related_thumbnail_glass"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:cardBackgroundColor="@color/mobile_color_placeholder"
+                app:cardCornerRadius="17dp"
+                app:cardElevation="0dp"
+                app:layout_constraintDimensionRatio="16:9"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
 
-                <ImageView
-                    android:id="@+id/related_thumbnail"
+                <!-- MEETUBE(glass): what the badge frosts. -->
+                <com.khepilabs.khepitube.mobile.ui.common.GlassSource
+                    android:id="@+id/related_thumbnail_glass"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@null"
-                    android:scaleType="centerCrop" />
+                    android:layout_height="match_parent">
 
-            </com.khepilabs.khepitube.mobile.ui.common.GlassSource>
+                    <ImageView
+                        android:id="@+id/related_thumbnail"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop" />
 
-            <TextView
-                android:id="@+id/related_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
-                android:layout_margin="6dp"
-                android:background="@drawable/bg_video_badge"
-                android:paddingHorizontal="5dp"
-                android:paddingVertical="2dp"
-                android:textColor="@android:color/white"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                tools:text="12:34" />
+                </com.khepilabs.khepitube.mobile.ui.common.GlassSource>
 
-            <com.khepilabs.khepitube.mobile.ui.common.GlowProgressBar
-                android:id="@+id/related_watch_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_gravity="bottom"
-                android:max="100"
-                android:progressBackgroundTint="@color/mobile_color_progress_track"
-                android:progressTint="@color/mobile_color_progress"
-                android:visibility="gone" />
+                <TextView
+                    android:id="@+id/related_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="6dp"
+                    android:background="@drawable/bg_video_badge"
+                    android:paddingHorizontal="5dp"
+                    android:paddingVertical="2dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="12:34" />
 
-        </com.google.android.material.card.MaterialCardView>
+                <com.khepilabs.khepitube.mobile.ui.common.GlowProgressBar
+                    android:id="@+id/related_watch_progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="3dp"
+                    android:layout_gravity="bottom"
+                    android:max="100"
+                    android:progressBackgroundTint="@color/mobile_color_progress_track"
+                    android:progressTint="@color/mobile_color_progress"
+                    android:visibility="gone" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        android:id="@+id/related_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:ellipsize="end"
-        android:fontFamily="?attr/appFontMedium"
-        android:maxLines="2"
-        android:textColor="@color/mobile_color_on_surface"
-        android:textSize="15sp"
-        tools:text="A related video title that can wrap onto two lines" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <TextView
-        android:id="@+id/related_subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/mobile_color_on_surface_secondary"
-        android:textSize="13sp"
-        tools:text="Channel name • 1.2M views • 2 days ago" />
+        <TextView
+            android:id="@+id/related_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:layout_marginTop="10dp"
+            android:ellipsize="end"
+            android:fontFamily="?attr/appFontMedium"
+            android:maxLines="2"
+            android:textColor="@color/mobile_color_on_surface"
+            android:textSize="15sp"
+            tools:text="A related video title that can wrap onto two lines" />
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/related_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginBottom="6dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mobile_color_on_surface_secondary"
+            android:textSize="13sp"
+            tools:text="Channel name • 1.2M views • 2 days ago" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

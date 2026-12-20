@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One choice row in the quality/audio/captions sheets, YouTube-style anatomy: a leading
-     check-mark gutter (kept when unchecked, so all labels align indented) then the label. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,18 +8,20 @@
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
+    android:minHeight="52dp"
     android:orientation="horizontal"
     android:paddingHorizontal="20dp"
-    android:paddingVertical="13dp">
+    android:paddingVertical="12dp">
 
     <ImageView
         android:id="@+id/quality_row_check"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
-        android:layout_marginEnd="20dp"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="14dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_mobile_check"
-        android:visibility="invisible" />
+        android:visibility="invisible"
+        app:tint="@color/maja_mint" />
 
     <TextView
         android:id="@+id/quality_row_label"
@@ -29,6 +30,7 @@
         android:layout_weight="1"
         android:textColor="@color/mobile_color_on_surface"
         android:textSize="15sp"
+        android:textStyle="bold"
         tools:text="1080p" />
 
 </LinearLayout>

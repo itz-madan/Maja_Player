@@ -1,204 +1,418 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/audio_player_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0D14"
-    android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="16dp"
-    android:paddingBottom="28dp">
+    android:background="@drawable/bg_maja_soft_page">
 
-    <!-- Top Bar: Minimize chevron, NOW PLAYING, Speed pill -->
+    <!-- NOW PLAYING VIEW -->
     <LinearLayout
+        android:id="@+id/audio_now_playing_view"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="22dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="18dp">
 
-        <ImageButton
-            android:id="@+id/btn_audio_minimize"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_glass_circle"
-            android:contentDescription="Minimize"
-            android:padding="9dp"
-            android:src="@drawable/ic_lp_down"
-            app:tint="#FFFFFF" />
+        <!-- Top Bar: Minimize, NOW PLAYING, Speed pill -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:letterSpacing="0.16"
-            android:text="NOW PLAYING"
-            android:textColor="#B3FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            <ImageButton
+                android:id="@+id/btn_audio_minimize"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_maja_soft_seg"
+                android:contentDescription="Minimize"
+                android:padding="10dp"
+                android:src="@drawable/ic_lp_down"
+                app:tint="#F9F8FF" />
 
-        <TextView
-            android:id="@+id/btn_audio_speed"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_glass_pill"
-            android:gravity="center"
-            android:paddingHorizontal="12dp"
-            android:text="1.0x"
-            android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:letterSpacing="0.18"
+                android:text="NOW PLAYING"
+                android:textColor="#79E7CE"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
 
-    <!-- Center Album Art with pulsing halo -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+            <TextView
+                android:id="@+id/btn_audio_speed"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_maja_soft_seg"
+                android:gravity="center"
+                android:paddingHorizontal="13dp"
+                android:text="1x"
+                android:textColor="#F9F8FF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-        <View
-            android:id="@+id/audio_art_halo"
-            android:layout_width="270dp"
-            android:layout_height="270dp"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_glass_circle" />
-
-        <androidx.cardview.widget.CardView
-            android:layout_width="246dp"
-            android:layout_height="246dp"
-            android:layout_gravity="center"
-            app:cardBackgroundColor="#181B26"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="12dp">
-
-            <ImageView
-                android:id="@+id/iv_audio_art"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_maja_logo" />
-        </androidx.cardview.widget.CardView>
-    </FrameLayout>
-
-    <!-- Song Title & Artist -->
-    <TextView
-        android:id="@+id/tv_audio_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="#FFFFFFFF"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_audio_artist"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="#99FFFFFF"
-        android:textSize="14sp" />
-
-    <!-- SeekBar & Timestamps -->
-    <SeekBar
-        android:id="@+id/audio_seek_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:max="1000"
-        android:progressTint="#FF7695FF"
-        android:thumbTint="#FF7695FF" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_audio_pos"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="00:00"
-            android:textColor="#99FFFFFF"
-            android:textSize="12sp" />
-
-        <Space
-            android:layout_width="0dp"
+        <!-- Center Album Art with pulsing violet halo -->
+        <FrameLayout
+            android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1">
+
+            <View
+                android:id="@+id/audio_art_halo"
+                android:layout_width="284dp"
+                android:layout_height="284dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_maja_soft_seg_thumb"
+                android:alpha="0.16" />
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="256dp"
+                android:layout_height="256dp"
+                android:layout_gravity="center"
+                app:cardBackgroundColor="#202131"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="16dp">
+
+                <ImageView
+                    android:id="@+id/iv_audio_art"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_maja_logo" />
+            </androidx.cardview.widget.CardView>
+        </FrameLayout>
+
+        <!-- Song Title & Artist -->
+        <TextView
+            android:id="@+id/tv_audio_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:letterSpacing="-0.02"
+            android:maxLines="1"
+            android:textColor="#F9F8FF"
+            android:textSize="23sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tv_audio_dur"
-            android:layout_width="wrap_content"
+            android:id="@+id/tv_audio_artist"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="00:00"
-            android:textColor="#99FFFFFF"
-            android:textSize="12sp" />
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#BABDD4"
+            android:textSize="14sp" />
+
+        <!-- SeekBar & Timestamps -->
+        <SeekBar
+            android:id="@+id/audio_seek_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:max="1000"
+            android:progressBackgroundTint="#38E2E1FF"
+            android:progressTint="#79E7CE"
+            android:thumbTint="#79E7CE" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="2dp">
+
+            <TextView
+                android:id="@+id/tv_audio_pos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="00:00"
+                android:textColor="#BABDD4"
+                android:textSize="12sp" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tv_audio_dur"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="00:00"
+                android:textColor="#BABDD4"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Transport Row: Shuffle | Prev | Play/Pause | Next | Repeat -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="84dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_audio_shuffle"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Shuffle"
+                android:padding="10dp"
+                android:src="@drawable/ic_lp_shuffle"
+                app:tint="#BABDD4" />
+
+            <ImageButton
+                android:id="@+id/btn_audio_prev"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="14dp"
+                android:background="@drawable/bg_maja_soft_seg"
+                android:contentDescription="Previous"
+                android:padding="13dp"
+                android:src="@drawable/ic_lp_prev"
+                app:tint="#F9F8FF" />
+
+            <ImageButton
+                android:id="@+id/btn_audio_play_pause"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_marginHorizontal="18dp"
+                android:background="@drawable/bg_maja_mint_circle"
+                android:contentDescription="Play or pause"
+                android:elevation="10dp"
+                android:padding="19dp"
+                android:src="@drawable/ic_lp_pause"
+                app:tint="#10111C" />
+
+            <ImageButton
+                android:id="@+id/btn_audio_next"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="14dp"
+                android:background="@drawable/bg_maja_soft_seg"
+                android:contentDescription="Next"
+                android:padding="13dp"
+                android:src="@drawable/ic_lp_next"
+                app:tint="#F9F8FF" />
+
+            <ImageButton
+                android:id="@+id/btn_audio_repeat"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Repeat"
+                android:padding="10dp"
+                android:src="@drawable/ic_lp_repeat"
+                app:tint="#BABDD4" />
+        </LinearLayout>
+
+        <!-- Action Pills Row (List / Random / Swipe up cue) -->
+        <LinearLayout
+            android:id="@+id/audio_bottom_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_maja_panel"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:id="@+id/btn_audio_open_queue"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_maja_soft_seg"
+                android:gravity="center"
+                android:text="☰  Queue"
+                android:textColor="#F9F8FF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_audio_random_pill"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_maja_soft_seg"
+                android:gravity="center"
+                android:text="⇄  Random"
+                android:textColor="#F9F8FF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_swipe_up_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="⌃  Swipe up for song list"
+            android:textColor="#918E9E"
+            android:textSize="11.5sp" />
     </LinearLayout>
 
-    <!-- Transport Row: Shuffle | Prev | Play/Pause | Next | Repeat -->
+    <!-- SWIPE-UP QUEUE & FULL MANAGEMENT PANEL -->
     <LinearLayout
+        android:id="@+id/audio_queue_panel"
         android:layout_width="match_parent"
-        android:layout_height="84dp"
-        android:layout_marginTop="12dp"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_maja_soft_page"
+        android:clickable="true"
+        android:elevation="20dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:paddingTop="10dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
 
-        <ImageButton
-            android:id="@+id/btn_audio_shuffle"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Shuffle"
-            android:padding="10dp"
-            android:src="@drawable/ic_lp_shuffle"
-            app:tint="#99FFFFFF" />
+        <!-- Drag handle / Swipe down header -->
+        <LinearLayout
+            android:id="@+id/queue_header_drag"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="12dp">
 
-        <ImageButton
-            android:id="@+id/btn_audio_prev"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="14dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Previous"
-            android:padding="11dp"
-            android:src="@drawable/ic_lp_prev"
-            app:tint="#FFFFFFFF" />
+            <View
+                android:layout_width="40dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_maja_soft_seg" />
 
-        <ImageButton
-            android:id="@+id/btn_audio_play_pause"
-            android:layout_width="70dp"
-            android:layout_height="70dp"
-            android:layout_marginHorizontal="18dp"
-            android:background="@drawable/bg_audio_play_glow"
-            android:contentDescription="Play or pause"
-            android:padding="18dp"
-            android:src="@drawable/ic_lp_pause"
-            app:tint="#FFFFFFFF" />
+            <!-- Compact Now Playing bar inside queue so controls stay visible -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/bg_maja_panel"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp">
 
-        <ImageButton
-            android:id="@+id/btn_audio_next"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:layout_marginEnd="14dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Next"
-            android:padding="11dp"
-            android:src="@drawable/ic_lp_next"
-            app:tint="#FFFFFFFF" />
+                <ImageView
+                    android:id="@+id/queue_iv_art"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_maja_soft_seg"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_maja_logo" />
 
-        <ImageButton
-            android:id="@+id/btn_audio_repeat"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Repeat"
-            android:padding="10dp"
-            android:src="@drawable/ic_lp_repeat"
-            app:tint="#99FFFFFF" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/queue_tv_now_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#F9F8FF"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/queue_tv_now_artist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#BABDD4"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/queue_btn_play_pause"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_maja_mint_circle"
+                    android:contentDescription="Play or pause"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_lp_pause"
+                    app:tint="#10111C" />
+
+                <ImageButton
+                    android:id="@+id/queue_btn_close"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_maja_soft_seg"
+                    android:contentDescription="Back to player"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_lp_down"
+                    app:tint="#F9F8FF" />
+            </LinearLayout>
+
+            <!-- Queue Management Actions -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/queue_tv_count"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:letterSpacing="0.12"
+                    android:text="UP NEXT"
+                    android:textColor="#79E7CE"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/queue_btn_shuffle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_maja_soft_seg"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:text="Shuffle"
+                    android:textColor="#F9F8FF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/queue_btn_clear"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_maja_soft_seg"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:text="Clear"
+                    android:textColor="#F87171"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_audio_queue"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="16dp" />
     </LinearLayout>
 
-</LinearLayout>
+</FrameLayout>

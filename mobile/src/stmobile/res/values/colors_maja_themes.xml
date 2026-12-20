@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MAJA-Soft.html Ocean Theme Tokens -->
+    <color name="maja_ocean_bg">#042027</color>
+    <color name="maja_ocean_card">#10373F</color>
+    <color name="maja_ocean_ink">#EDFFFF</color>
+    <color name="maja_ocean_muted">#AFCFD4</color>
+    <color name="maja_ocean_button">#21505A</color>
+    <color name="maja_ocean_edge">#4DA0FFF0</color>
+    <color name="maja_ocean_violet">#97EBE4</color>
+    <color name="maja_ocean_mint">#96ECBC</color>
+
+    <!-- MAJA-Soft.html AMOLED Theme Tokens -->
+    <color name="maja_amoled_bg">#000000</color>
+    <color name="maja_amoled_card">#111115</color>
+    <color name="maja_amoled_button">#212127</color>
+    <color name="maja_amoled_wash">#12BBBFFF</color>
+</resources>

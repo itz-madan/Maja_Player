@@ -10,7 +10,7 @@
     android:id="@+id/mobile_browse_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mobile_color_background">
+    android:background="@drawable/bg_maja_ambient_glow">
 
     <!-- MEETUBE(glass): everything the floating glass blurs. The nav pill and mini player sit
          outside it (a GlassSource may not hold the GlassView that samples it). -->
@@ -18,7 +18,7 @@
         android:id="@+id/mobile_blur_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/mobile_color_background">
+        android:background="@drawable/bg_maja_ambient_glow">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -154,60 +154,30 @@
                 android:orientation="vertical"
                 android:paddingBottom="@dimen/meetube_nav_clearance">
 
-                <!-- MAJA: Library header ("Library" + Settings gear icon on right) -->
+                <!-- MAJA-Soft.html Library header: bold "Library" on left + violet "Sign in" / Account pill on right -->
                 <LinearLayout
+                    android:id="@+id/mobile_you_account_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
-                    android:paddingTop="10dp"
+                    android:paddingTop="12dp"
                     android:paddingBottom="10dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/mobile_you_library"
-                        android:textColor="@color/mobile_color_on_surface"
-                        android:textSize="30sp"
-                        android:textStyle="bold" />
-
-                    <ImageButton
-                        android:id="@+id/mobile_you_settings"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_glass_circle"
-                        android:contentDescription="@string/header_settings"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_settings_general"
-                        app:tint="@color/mobile_color_on_surface" />
-
-                </LinearLayout>
-
-                <!-- MAJA: Compact Accounts pill card with avatar + Sign in / Accounts pill -->
-                <LinearLayout
-                    android:id="@+id/mobile_you_account_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:background="@drawable/bg_maja_settings_card"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="10dp">
 
                     <com.khepilabs.khepitube.mobile.ui.common.GlassView
                         android:id="@+id/mobile_you_avatar_glass"
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        app:glassCornerRadius="21dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="10dp"
+                        android:visibility="gone"
+                        app:glassCornerRadius="18dp"
                         app:glassTint="@color/meetube_glass_button">
 
                         <ImageView
                             android:id="@+id/mobile_you_avatar"
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_you_avatar" />
@@ -217,7 +187,6 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -227,9 +196,9 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="@string/settings_accounts"
+                            android:text="@string/mobile_you_library"
                             android:textColor="@color/mobile_color_on_surface"
-                            android:textSize="16sp"
+                            android:textSize="23sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -245,23 +214,35 @@
 
                     </LinearLayout>
 
+                    <ImageButton
+                        android:id="@+id/mobile_you_settings"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_glass_circle"
+                        android:contentDescription="@string/header_settings"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_mobile_settings"
+                        android:visibility="gone"
+                        app:tint="@color/mobile_color_on_surface" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/mobile_you_accounts"
                         style="@style/Widget.MaterialComponents.Button"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="38dp"
                         android:fontFamily="?attr/appFontMedium"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:letterSpacing="0"
                         android:minWidth="86dp"
-                        android:paddingHorizontal="16dp"
+                        android:paddingHorizontal="18dp"
                         android:text="Sign in"
                         android:textAllCaps="false"
-                        android:textColor="#130D24"
+                        android:textColor="@color/maja_on_violet"
                         android:textSize="13sp"
-                        app:backgroundTint="#B39DFF"
-                        app:cornerRadius="18dp" />
+                        app:backgroundTint="@color/maja_violet"
+                        app:cornerRadius="20dp" />
 
                 </LinearLayout>
 
@@ -295,7 +276,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="14dp"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_maja_settings_card"
+                    android:background="@drawable/bg_maja_panel"
                     android:orientation="vertical"
                     android:paddingBottom="10dp"
                     android:visibility="gone">
@@ -403,52 +384,46 @@
         android:id="@+id/mobile_top_glass"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:clipToPadding="false"
+        android:background="@color/mobile_color_background"
+        android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- MAJA: clean top bar with MAJA brand + compact mode indicator on left, Search + Settings icons on right. -->
-        <com.khepilabs.khepitube.mobile.ui.common.GlassView
+        <FrameLayout
             android:id="@+id/mobile_brand_glass"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginEnd="8dp"
-            android:elevation="6dp"
-            app:glassCornerRadius="22dp"
-            app:glassTint="@color/meetube_glass_tint">
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="12dp">
+                android:orientation="horizontal">
 
-                <!-- NEWTUBE(you-subscreen): only on a section opened from a You row - BrowseTopBar. -->
                 <ImageButton
                     android:id="@+id/mobile_title_back"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginStart="-4dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_glass_circle"
                     android:contentDescription="@string/mobile_dialog_back"
-                    android:padding="6dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_mobile_back_arrow"
                     android:visibility="gone" />
 
                 <ImageView
                     android:id="@+id/mobile_brand_mark"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="10dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_maja_logo" />
 
@@ -457,66 +432,79 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
-                    android:fontFamily="?attr/appFontMedium"
+                    android:fontFamily="?attr/appFontBlack"
+                    android:letterSpacing="0.02"
                     android:maxLines="1"
-                    android:maxWidth="130dp"
+                    android:maxWidth="160dp"
                     android:text="@string/app_name"
                     android:textColor="@color/mobile_color_on_surface"
-                    android:textSize="16sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
 
-        </com.khepilabs.khepitube.mobile.ui.common.GlassView>
+        </FrameLayout>
 
-        <!-- MEETUBE(feed-strip): what Home's chips fold into while the feed scrolls back up, beside
-             the brand pill (ChipBar); a tap brings the chips back. -->
         <ImageView
             android:id="@+id/mobile_chip_expand"
             android:layout_width="40dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_glass_circle"
             android:contentDescription="@string/mobile_feed_show_filters"
-            android:elevation="6dp"
-            android:scaleType="center"
+            android:padding="10dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_chips_expand"
             app:tint="@color/mobile_color_on_surface"
             android:visibility="gone" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <!-- Clean top bar actions: 3 separate circular glass buttons (Search, Notification, Settings). -->
-        <com.khepilabs.khepitube.mobile.ui.common.GlassView
+        <FrameLayout
             android:id="@+id/mobile_search_glass"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:elevation="6dp"
-            app:glassCornerRadius="22dp"
-            app:glassTint="@color/meetube_glass_tint">
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_maja_top_search_pill">
 
-            <ImageButton
+            <LinearLayout
                 android:id="@+id/mobile_search_button"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
                 android:contentDescription="@string/mobile_search_button"
-                android:padding="11dp"
-                android:src="@drawable/ic_mobile_search"
-                app:tint="@color/mobile_color_on_surface" />
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
 
-        </com.khepilabs.khepitube.mobile.ui.common.GlassView>
+                <ImageView
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:layout_marginEnd="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_mobile_search"
+                    app:tint="@color/maja_text" />
 
-        <com.khepilabs.khepitube.mobile.ui.common.GlassView
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Search"
+                    android:textColor="@color/maja_text_secondary"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/mobile_bell_glass"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:elevation="6dp"
-            app:glassCornerRadius="22dp"
-            app:glassTint="@color/meetube_glass_tint">
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:background="@android:color/transparent">
 
             <ImageButton
                 android:id="@+id/mobile_bell_button"
@@ -524,20 +512,18 @@
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/mobile_settings_home_bell"
-                android:padding="11dp"
+                android:padding="7dp"
                 android:src="@drawable/ic_menu_bell"
                 app:tint="@color/mobile_color_on_surface" />
 
-        </com.khepilabs.khepitube.mobile.ui.common.GlassView>
+        </FrameLayout>
 
-        <com.khepilabs.khepitube.mobile.ui.common.GlassView
+        <FrameLayout
             android:id="@+id/maja_settings_glass"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:elevation="6dp"
-            app:glassCornerRadius="22dp"
-            app:glassTint="@color/meetube_glass_tint">
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:background="@android:color/transparent">
 
             <ImageButton
                 android:id="@+id/maja_settings_button"
@@ -545,11 +531,11 @@
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/header_settings"
-                android:padding="11dp"
-                android:src="@drawable/ic_settings_customize"
+                android:padding="7dp"
+                android:src="@drawable/ic_mobile_settings"
                 app:tint="@color/mobile_color_on_surface" />
 
-        </com.khepilabs.khepitube.mobile.ui.common.GlassView>
+        </FrameLayout>
 
     </LinearLayout>
 
@@ -656,7 +642,7 @@
         android:layout_width="@dimen/meetube_mini_width"
         android:layout_height="@dimen/meetube_mini_height"
         android:layout_marginEnd="8dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="36dp"
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone"
@@ -774,10 +760,10 @@
         android:layout_height="64dp"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_maja_settings_card"
+        android:layout_marginBottom="36dp"
+        android:background="@drawable/bg_maja_panel"
         android:clickable="true"
-        android:elevation="8dp"
+        android:elevation="9dp"
         android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -862,30 +848,32 @@
             app:tint="#E5E7EB" />
     </LinearLayout>
 
-    <!-- MEETUBE(glass): the bottom nav floats as a blurred glass capsule over the page (Glass.blur).
-         The screen's content already stops above the system navigation bar (MobileActivity insets),
-         so the 12dp margin is measured from there. -->
+    <!-- MEETUBE(glass): hidden backing container keeping existing BottomNavigationView menu/state logic intact.
+         MajaCurvedNavView renders the visible MAJA-Player.html floating curved notched Liquid Glass navbar + elevated orb. -->
     <com.khepilabs.khepitube.mobile.ui.common.GlassView
         android:id="@+id/mobile_nav_glass"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="?attr/meetubeNavSideMargin"
-        android:layout_marginBottom="?attr/meetubeNavBottomMargin"
-        android:elevation="6dp"
-        android:padding="6dp"
+        android:layout_height="64dp"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="12dp"
+        android:alpha="0"
+        android:elevation="0dp"
+        android:importantForAccessibility="noHideDescendants"
+        android:padding="0dp"
         app:glassCornerRadius="?attr/meetubeNavCorner"
-        app:glassLiquid="?attr/meetubeNavLiquid"
-        app:glassTint="?attr/meetubeNavTint"
+        app:glassLiquid="false"
+        app:glassTint="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_max="?attr/meetubeNavMaxWidth">
+        app:layout_constraintWidth_max="420dp">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/mobile_bottom_nav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
+            android:visibility="invisible"
             app:elevation="0dp"
             app:itemBackground="?attr/meetubeNavItemBackground"
             app:itemIconSize="24dp"
@@ -899,6 +887,19 @@
             app:paddingBottomSystemWindowInsets="false" />
 
     </com.khepilabs.khepitube.mobile.ui.common.GlassView>
+
+    <!-- MAJA-Player.html dock(x): floating curved notched Liquid Glass navbar with elevated -32dp orb -->
+    <com.khepilabs.khepitube.mobile.ui.common.MajaCurvedNavView
+        android:id="@+id/maja_curved_nav"
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="12dp"
+        android:elevation="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="420dp" />
 
     <!-- MEETUBE(search fab): a scroll down shrinks the nav bar into this Search bubble in a bottom
          corner, a scroll up stretches it back into the bar (MobileBrowseActivity.morphSearch; the
@@ -1015,7 +1016,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_meetune" />
+                android:src="@drawable/ic_maja_music" />
 
             <TextView
                 android:layout_width="wrap_content"
