@@ -738,7 +738,12 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     private void rememberHomeRefreshHistory() {
-        for (Video card : mCurrentVideos) {
+        rememberHomeRefreshHistory(mCurrentVideos);
+    }
+
+    private void rememberHomeRefreshHistory(List<Video> cards) {
+        if (cards == null) return;
+        for (Video card : cards) {
             if (card.shortsShelf != null) {
                 for (Video shortVideo : card.shortsShelf) {
                     if (shortVideo.videoId != null) mHomeRefreshHistory.add(shortVideo.videoId);
@@ -761,6 +766,10 @@ public class MobileBrowseActivity extends MobileActivity
                     if (item.videoId != null && ids.add(item.videoId)) shorts.add(item);
                 }
                 if (shorts.isEmpty()) continue;
+                if (shorts.size() == card.shortsShelf.size()) {
+                    unique.add(card);
+                    continue;
+                }
                 Video shelf = shorts.get(0).copy();
                 shelf.isShorts = true;
                 shelf.shortsShelf = shorts;
@@ -2215,6 +2224,9 @@ public class MobileBrowseActivity extends MobileActivity
         }
         if (mCurrentSectionId == MediaGroup.TYPE_HOME && mHomeChip == null) {
             rememberHomeRefreshHistory();
+        } else if (!FeedCache.isFromLastSession(MediaGroup.TYPE_HOME)) {
+            // Returning from another tab still starts a new Home feed, not the previous list.
+            rememberHomeRefreshHistory(FeedCache.get(MediaGroup.TYPE_HOME));
         }
         clearSubsChannel();
         mHomeNavRequested = true;
