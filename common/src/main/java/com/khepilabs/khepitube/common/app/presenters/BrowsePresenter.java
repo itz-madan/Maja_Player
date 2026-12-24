@@ -668,7 +668,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onSectionFocused(int sectionId) {
         // Same section re-focused while its load is still in flight (the boot double-select):
         // updateCurrentSection would dispose that load and resubscribe the same observable.
-        if (sSkipRedundantRefocusLoad && mCurrentSection != null && mCurrentSection.getId() == sectionId
+        if (!mForceSectionUpdate && sSkipRedundantRefocusLoad && mCurrentSection != null && mCurrentSection.getId() == sectionId
                 && RxHelper.isAnyActionRunning(mActions)) {
             // NEWTUBE(lazy-home): a paced Home walk stays "in flight" while it waits for the grid
             // to ask for its next page, long after its first page painted. A refocus then
@@ -820,6 +820,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     public void refresh() {
         refresh(true);
+    }
+
+    /** MAJA: explicit Home mode, retained for continuations and retry rounds.
+     * Do not use a process-global one-shot flag: a boot prefetch could consume it. */
+    public void refreshHomeFeed(boolean trending) {
+        dropBootPrefetch("explicit-home-refresh");
+        mRowMapping.put(MediaGroup.TYPE_HOME, trending
+                ? getContentService().getTrendingObserve() : getContentService().getHomeObserve());
+        mForceSectionUpdate = true;
+        if (mCurrentSection != null && mCurrentSection.getId() == MediaGroup.TYPE_HOME) {
+            refresh(false);
+        } else {
+            onSectionFocused(MediaGroup.TYPE_HOME);
+        }
     }
 
     public void refresh(boolean focusOnContent) {

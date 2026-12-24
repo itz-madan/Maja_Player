@@ -420,6 +420,10 @@ public class MobileBrowseActivity extends MobileActivity
     private java.util.Set<Video> seenOnRefresh() {
         return mSeenOnRefresh.computeIfAbsent(mCurrentSectionId, id -> new java.util.HashSet<>());
     }
+    // IDs from previous explicit Home refreshes, shared by personalized and trending modes.
+    // Never clear these just because the server returned the same page again.
+    private final java.util.Set<String> mHomeRefreshHistory = new java.util.HashSet<>();
+    private boolean mHomeNavRequested;
     private int mCurrentSectionId = -1;
     private boolean mProgressShowing;
     private boolean mSuppressNavCallback;
@@ -698,7 +702,11 @@ public class MobileBrowseActivity extends MobileActivity
     /** A pull to refresh, or (issue #130) a tap on the tab you are on with its feed at the top. */
     private void refreshFeed() {
         com.khepilabs.khepitube.mobile.ui.common.RefreshFeedback.play(mContentSwipe);
-        if (isHomeChip(mCurrentSectionId) && mHomeChip == null) {
+        if (mCurrentSectionId == MediaGroup.TYPE_HOME && mHomeChip == null) {
+            rememberHomeRefreshHistory();
+            mAwaitingFreshContent = false;
+            mLastSessionFallback = null;
+        } else if (isHomeChip(mCurrentSectionId) && mHomeChip == null) {
             rememberSeenHome();
         }
         if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
@@ -719,10 +727,50 @@ public class MobileBrowseActivity extends MobileActivity
             return;
         }
         if (mPresenter != null) {
-            mPresenter.refresh(false);
+            if (mCurrentSectionId == MediaGroup.TYPE_HOME) {
+                mPresenter.refreshHomeFeed(false);
+            } else {
+                mPresenter.refresh(false);
+            }
         } else {
             mContentSwipe.setRefreshing(false);
         }
+    }
+
+    private void rememberHomeRefreshHistory() {
+        for (Video card : mCurrentVideos) {
+            if (card.shortsShelf != null) {
+                for (Video shortVideo : card.shortsShelf) {
+                    if (shortVideo.videoId != null) mHomeRefreshHistory.add(shortVideo.videoId);
+                }
+            } else if (card.videoId != null) {
+                mHomeRefreshHistory.add(card.videoId);
+            }
+        }
+    }
+
+    /** Keep stable video identity across shelves, pages, and both Home refresh modes. */
+    private void dedupeHomeFeed() {
+        if (mCurrentSectionId != MediaGroup.TYPE_HOME || mHomeChip != null) return;
+        java.util.Set<String> ids = new java.util.HashSet<>(mHomeRefreshHistory);
+        List<Video> unique = new ArrayList<>();
+        for (Video card : mCurrentVideos) {
+            if (card.shortsShelf != null) {
+                List<Video> shorts = new ArrayList<>();
+                for (Video item : card.shortsShelf) {
+                    if (item.videoId != null && ids.add(item.videoId)) shorts.add(item);
+                }
+                if (shorts.isEmpty()) continue;
+                Video shelf = shorts.get(0).copy();
+                shelf.isShorts = true;
+                shelf.shortsShelf = shorts;
+                unique.add(shelf);
+            } else if (card.videoId == null || ids.add(card.videoId)) {
+                unique.add(card);
+            }
+        }
+        mCurrentVideos.clear();
+        mCurrentVideos.addAll(unique);
     }
 
     /** MEETUBE(refresh): every Home card down to the last one on screen counts as seen. */
@@ -1767,24 +1815,25 @@ public class MobileBrowseActivity extends MobileActivity
                     SearchPresenter.instance(this).startSearch(null);
                     return;
                 }
+                if (itemId == toMenuItemId(MediaGroup.TYPE_HOME) && isReselect) {
+                    onUserNavItemChosen(itemId);
+                    return;
+                }
                 if (isReselect) {
                     boolean onItsPage = itemId == YOU_ITEM_ID ? mYouShowing
                             : itemId == MEDIA_ITEM_ID ? mLocalVideosShowing
                             : !mYouShowing && !mLocalVideosShowing && itemId == toMenuItemId(mCurrentSectionId);
                     if (!onItsPage) {
-                        onNavItemChosen(itemId);
+                        onUserNavItemChosen(itemId);
                     } else if (itemId != YOU_ITEM_ID && mContentGrid != null
                             && mContentGrid.getVisibility() == View.VISIBLE && mContentGrid.canScrollVertically(-1)) {
                         smoothScrollGridToTop();
                     } else if (itemId != YOU_ITEM_ID && !mYouShowing && mContentSwipe.isEnabled()
                             && !mContentSwipe.isRefreshing() && mContentGrid != null && mContentGrid.getVisibility() == View.VISIBLE) {
-                        if (mCurrentSectionId == MediaGroup.TYPE_HOME) {
-                            com.liskovsoft.youtubeapi.service.YouTubeContentService.setForceTrendingHomeOnce(true);
-                        }
                         mContentSwipe.setRefreshing(true);
                         refreshFeed();
                     } else {
-                        onNavItemChosen(itemId);
+                        onUserNavItemChosen(itemId);
                     }
                     return;
                 }
@@ -1794,7 +1843,7 @@ public class MobileBrowseActivity extends MobileActivity
                     mBottomNav.setSelectedItemId(itemId);
                     mSuppressNavCallback = false;
                 }
-                onNavItemChosen(itemId);
+                onUserNavItemChosen(itemId);
             });
             mMajaCurvedNav.setOnTabLongClickListener((itemId, index, anchor) -> showNavHint(anchor, itemId));
         }
@@ -1816,17 +1865,17 @@ public class MobileBrowseActivity extends MobileActivity
                 if (itemId == toMenuItemId(MediaGroup.TYPE_SHORTS) && Float.isNaN(mNavDragFromX)) {
                     // MEETUBE(shorts, issue #107): like Search, Shorts opens from the tap - no lens or
                     // wiggle to wait out (it held the switch 700 ms); the bar slides away instead.
-                    onNavItemChosen(itemId);
+                    onUserNavItemChosen(itemId);
                 } else if (playNavLens(itemId)) {
                     // The page swaps a frame later: its heaviest frames land while the lens swells in place.
-                    mBottomNav.postOnAnimation(() -> onNavItemChosen(itemId));
+                    mBottomNav.postOnAnimation(() -> onUserNavItemChosen(itemId));
                 } else {
                     View glass = findViewById(R.id.mobile_nav_glass);
                     if (glass != null && glass.getScaleX() == 1f // not while a drag's pop settles (#90)
                             && !com.khepilabs.khepitube.mobile.ui.common.YouTubeMode.isOn(this)) { // a docked bar holds still
                         Motion.nudge(glass); // MEETUBE(motion): the bar acknowledges the switch
                     }
-                    onNavItemChosen(itemId);
+                    onUserNavItemChosen(itemId);
                 }
             }
             return true;
@@ -1839,13 +1888,17 @@ public class MobileBrowseActivity extends MobileActivity
                 return;
             }
             com.khepilabs.khepitube.mobile.ui.common.Haptics.nav(mBottomNav, 40, 255);
+            if (item.getItemId() == toMenuItemId(MediaGroup.TYPE_HOME)) {
+                onUserNavItemChosen(item.getItemId());
+                return;
+            }
             // MEETUBE(issue #179): a tab lit over another page (a rebuilt bar lights its first tab,
             // Home, over History opened from You) is a switch: as a re-tap it refreshed History.
             boolean onItsPage = item.getItemId() == YOU_ITEM_ID ? mYouShowing
                     : item.getItemId() == MEDIA_ITEM_ID ? mLocalVideosShowing
                     : !mYouShowing && !mLocalVideosShowing && item.getItemId() == toMenuItemId(mCurrentSectionId);
             if (!onItsPage) {
-                onNavItemChosen(item.getItemId());
+                onUserNavItemChosen(item.getItemId());
                 return;
             }
             if (item.getItemId() != YOU_ITEM_ID && mContentGrid != null
@@ -1853,13 +1906,10 @@ public class MobileBrowseActivity extends MobileActivity
                 smoothScrollGridToTop();
             } else if (item.getItemId() != YOU_ITEM_ID && !mYouShowing && mContentSwipe.isEnabled()
                     && !mContentSwipe.isRefreshing() && mContentGrid != null && mContentGrid.getVisibility() == View.VISIBLE) {
-                if (mCurrentSectionId == MediaGroup.TYPE_HOME) {
-                    com.liskovsoft.youtubeapi.service.YouTubeContentService.setForceTrendingHomeOnce(true);
-                }
                 mContentSwipe.setRefreshing(true);
                 refreshFeed();
             } else {
-                onNavItemChosen(item.getItemId());
+                onUserNavItemChosen(item.getItemId());
             }
         });
     }
@@ -2156,6 +2206,23 @@ public class MobileBrowseActivity extends MobileActivity
         view.getLocationOnScreen(at);
         return event.getRawX() >= at[0] && event.getRawX() < at[0] + view.getWidth()
                 && event.getRawY() >= at[1] && event.getRawY() < at[1] + view.getHeight();
+    }
+
+    private void onUserNavItemChosen(int itemId) {
+        if (itemId != toMenuItemId(MediaGroup.TYPE_HOME)) {
+            onNavItemChosen(itemId);
+            return;
+        }
+        if (mCurrentSectionId == MediaGroup.TYPE_HOME && mHomeChip == null) {
+            rememberHomeRefreshHistory();
+        }
+        clearSubsChannel();
+        mHomeNavRequested = true;
+        try {
+            onNavItemChosen(itemId);
+        } finally {
+            mHomeNavRequested = false;
+        }
     }
 
     private void onNavItemChosen(int itemId) {
@@ -3436,7 +3503,11 @@ public class MobileBrowseActivity extends MobileActivity
         showShortsTab(sectionId == MediaGroup.TYPE_SHORTS);
 
         if (mPresenter != null) {
-            mPresenter.onSectionFocused(sectionId);
+            if (sectionId == MediaGroup.TYPE_HOME && mHomeNavRequested) {
+                mPresenter.refreshHomeFeed(true);
+            } else {
+                mPresenter.onSectionFocused(sectionId);
+            }
         }
     }
 
@@ -3456,7 +3527,8 @@ public class MobileBrowseActivity extends MobileActivity
         // Falls back to the persisted snapshot on the process's first paint of this section,
         // so even a cold start shows cards instead of the skeleton (display-only until the
         // refetch replaces it — see FeedCache class doc).
-        List<Video> cached = sectionId == VideoDownloads.SECTION_ID ? null : FeedCache.getOrRestore(sectionId);
+        List<Video> cached = sectionId == VideoDownloads.SECTION_ID || mHomeNavRequested
+                ? null : FeedCache.getOrRestore(sectionId);
         // NEWTUBE(motion): last session's cards wait behind the skeleton (FeedCache
         // .isFromLastSession) - only a failed first load shows them (showError).
         mLastSessionFallback = null;
@@ -3469,6 +3541,7 @@ public class MobileBrowseActivity extends MobileActivity
         mAwaitingFreshContent = cached != null;
         if (cached != null) {
             mCurrentVideos.addAll(visibleFeedItems(cached));
+            dedupeHomeFeed();
         }
 
         mLastPaginationTriggerCount = -1;
@@ -5479,6 +5552,7 @@ public class MobileBrowseActivity extends MobileActivity
                     break;
             }
 
+            dedupeHomeFeed();
             mLastPaginationTriggerCount = -1; // allow pagination to trigger again on the new size
             mLastNearEndTriggerCount = -1;
             // Grid growth per update (how deep a feed scrolls, and which pages added nothing).
@@ -5733,7 +5807,8 @@ public class MobileBrowseActivity extends MobileActivity
         // recomputes both hashCodes per comparison). Same answer: Video.equals is "same hashCode
         // and same isMix()", so equal videos always share a bucket.
         java.util.Set<Video> present = new java.util.HashSet<>(mCurrentVideos);
-        java.util.Set<Video> seen = isHomeChip(mCurrentSectionId) && mSubsChannel == null ? seenOnRefresh() : null;
+        java.util.Set<Video> seen = mCurrentSectionId != MediaGroup.TYPE_HOME
+                && isHomeChip(mCurrentSectionId) && mSubsChannel == null ? seenOnRefresh() : null;
         boolean skipped = false;
         for (Video video : videos) {
             if (!isVisibleFeedItem(video)) {

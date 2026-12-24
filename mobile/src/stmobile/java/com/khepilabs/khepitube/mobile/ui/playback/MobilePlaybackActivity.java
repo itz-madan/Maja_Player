@@ -1871,6 +1871,38 @@ public class MobilePlaybackActivity extends MobileActivity
      * Portrait: 16:9 video box pinned at the top, scrollable watch content filling the rest.
      * Landscape: hide the content and let the video fill the whole screen (PLAYER POLISH immersive).
      */
+    /** Soft card frame only in the inline watch page. Fullscreen, Shorts and PiP stay edge to edge.
+     * Clip the picture and control scrims, not the outer video area: the seek thumb can still
+     * extend onto the watch page and the existing minimize morph keeps its own outline. */
+    private void applyInlinePlayerFrame(boolean inline) {
+        if (mVideoArea == null || mPlayerView == null || mControlsRoot == null) return;
+        final int radius = dp(14);
+        android.graphics.drawable.GradientDrawable frame = new android.graphics.drawable.GradientDrawable();
+        frame.setColor(0xFF000000);
+        frame.setCornerRadius(inline ? radius : 0);
+        mVideoArea.setBackground(frame);
+        if (inline) {
+            android.graphics.drawable.GradientDrawable rim = new android.graphics.drawable.GradientDrawable();
+            rim.setColor(0x00000000);
+            rim.setCornerRadius(radius);
+            rim.setStroke(Math.max(1, dp(1)), 0x38FFFFFF);
+            mVideoArea.setForeground(rim);
+        } else {
+            mVideoArea.setForeground(null);
+        }
+        android.view.ViewOutlineProvider outline = inline ? new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View view, android.graphics.Outline out) {
+                out.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+            }
+        } : android.view.ViewOutlineProvider.BOUNDS;
+        mPlayerView.setOutlineProvider(outline);
+        mPlayerView.setClipToOutline(true);
+        mControlsRoot.setOutlineProvider(outline);
+        mControlsRoot.setClipToOutline(inline);
+        mPlayerView.invalidateOutline();
+        mControlsRoot.invalidateOutline();
+    }
+
     private void applyWatchLayoutForOrientation(int orientation) {
         if (mVideoArea == null) {
             return;
@@ -1980,6 +2012,8 @@ public class MobilePlaybackActivity extends MobileActivity
                 mTitleView.setVisibility(mPortraitFull ? View.VISIBLE : View.GONE);
             }
         }
+        applyInlinePlayerFrame(orientation != Configuration.ORIENTATION_LANDSCAPE
+                && !isTallMode() && !isShortsMode() && !mIsInPip && !mPipEnterPending);
     }
 
     /**
@@ -4356,6 +4390,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     /** Video-only window: what PiP shows. Idempotent; onPictureInPictureModeChanged exit undoes it. */
     private void applyPipVideoOnlyLayout() {
+        applyInlinePlayerFrame(false);
         cancelAutoHide();
         hideControls();
         // MEETUBE(lyrics): a sheet's window belongs to this activity, so it shrank into the pinned
